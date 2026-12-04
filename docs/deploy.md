@@ -49,9 +49,33 @@ Create both services from the `backend/` directory with the start commands in th
 
 The node announces this exact address in the `addresses` field of its `node_info` RPC once `GONAKI_PUBLIC_HOST` is set.
 
-## 4. Check it
+## 4. Web app
+
+The web app in `web/` is a static Next.js export served by Cloudflare Workers static assets (`web/wrangler.jsonc`). It is built with two variables, which are baked into the bundle at build time:
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | The API service's public URL, for example `https://api-production.up.railway.app` |
+| `NEXT_PUBLIC_CKB_RPC_URL` | Optional. CKB testnet RPC for the in-app node and the wallet tab; defaults to `https://testnet.ckb.dev/` |
+
+Deploy from a machine with Node 22:
+
+```sh
+cd web
+npm ci                       # also copies fiber-js into public/fiber-js.js
+NEXT_PUBLIC_API_URL=https://… npm run deploy
+```
+
+`npm run deploy` builds and runs `wrangler deploy`, which needs `wrangler login` or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To deploy on every push instead, connect the repository in Cloudflare Workers Builds with root directory `web`, build command `npm run build`, deploy command `npx wrangler deploy`, and the variables above as build variables.
+
+Then set `CORS_ORIGINS` on Railway to the app's origin (the `*.workers.dev` URL or a custom domain).
+
+`web/public/_headers` makes every page cross-origin isolated, which the in-app Fiber node (WebAssembly with threads) needs. `/joyid/` is left out of isolation because JoyID signs in a popup; that tab and the app talk over a `BroadcastChannel`. Admins sign in at `/welcome/` with a phone number listed in `ADMIN_PHONES` and then open `/admin/`.
+
+## 5. Check it
 
 - `GET /health` on the API answers `{"ok": true}`.
 - `GET /config` shows the node's `pubkey`. A `null` pubkey means the API can't reach the node: check `FIBER_RPC_URL` and the token.
 - The worker logs `worker started`, and every five minutes queues reconciliation, due auto-scans and outbreak detection.
+- The web app's `/fields/` page loads, and the Wallet tab shows "Starting your Fiber wallet…" and then the channel state. If it says the browser can't run the Fiber wallet, the isolation headers are missing.
 - From a machine with a second Fiber node that has a channel to Gonaki, `backend/scripts/fiber_e2e.py` runs the paid flow end to end.

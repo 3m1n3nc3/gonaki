@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-brand: #1d5c3a;
+  --color-brand-dark: #123d26;
+  --color-amber: #e3b53c;
+  --color-page: #ecefe9;
+  --color-ink: #14201a;
+  --color-muted: #55625a;
+  --color-line: #dce3dc;
+  --color-healthy: #3e9a57;
+  --color-weakening: #e3b53c;
+  --color-stressed: #a8321f;
+  --color-healthy-soft: #ddefe2;
+  --color-weakening-soft: #fbebd0;
+  --color-stressed-soft: #f6dcd6;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a {
+    color: var(--color-brand);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-base font-bold text-white no-underline transition hover:bg-brand-dark disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-bold text-brand no-underline transition hover:bg-[#f3f6f2] disabled:opacity-50;
+  }
+
+  .seg {
+    @apply flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-semibold text-muted transition;
+  }
+
+  .seg[aria-pressed="true"] {
+    @apply bg-brand text-white;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .panel {
+    @apply flex flex-col gap-3 rounded-2xl bg-white p-4;
+  }
+
+  .input {
+    @apply min-h-12 w-full rounded-xl bg-white px-3.5 text-base text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-brand;
+  }
+
+  .label {
+    @apply text-[13px] font-semibold text-muted;
+  }
+}
