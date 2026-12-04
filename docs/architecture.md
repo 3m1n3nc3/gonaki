@@ -49,14 +49,15 @@ The worker runs a small scheduler next to its job loop:
 
 - auto-scans that are due (each field's own interval, spent from its prepaid season budget),
 - invoice reconciliation for payments the app did not confirm,
-- outbreak detection: nearby fields of the same crop that weakened together in the last seven days,
-- caretaker bonuses when a flagged patch recovers.
+- outbreak detection: nearby fields of the same crop that weakened together in the last seven days.
+
+After each finished scan the worker also pays the field's caretakers a bonus from the season budget when a patch flagged in the previous scan has recovered.
 
 The admin dashboard has a "Run scheduled scans now" button that queues the same work immediately.
 
 ## Payments behind one interface
 
-All money movement goes through `gonaki.payments.PaymentService`, which talks to a `PaymentRail`. The Fiber rail is the only rail. Keeping the interface narrow (quote, invoice, status, send) keeps Fiber details out of the scan and budget logic.
+All money movement goes through `gonaki.payments.PaymentService`, which talks to a `PaymentRail`. `CheckoutService` decides what a settled, lapsed or refused payment means for scans and budgets, and is the one place refunds are issued. The Fiber rail is the only rail. Keeping the interface narrow (quote, invoice, status, send) keeps Fiber details out of the scan and budget logic.
 
 ## What is live and what is mocked
 

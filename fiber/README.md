@@ -26,6 +26,10 @@ Fiber P2P listens on TCP 8228 and on WebSocket on the same port. Railway's publi
 
 Mount a volume at `/fiber`. The channel database lives there.
 
+## Wallet cells
+
+Each channel Gonaki accepts spends a cell from the node's wallet for its 300 CKB contribution. Two customers opening channels at the same moment can pick the same cell, and one of the funding transactions fails. Keep the wallet split into many cells of at least 400 CKB each (for example, send the faucet funds to the node's address in several separate transfers) so concurrent opens each find their own.
+
 ## RPC tokens
 
 ```bash
