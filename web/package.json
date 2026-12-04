@@ -1,0 +1,32 @@
+{
+  "name": "gonaki-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/copy-fiber-js.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "tsc --noEmit",
+    "deploy": "next build && wrangler deploy"
+  },
+  "dependencies": {
+    "@ckb-ccc/core": "1.24.0",
+    "@ckb-ccc/joy-id": "1.2.8",
+    "@nervosnetwork/fiber-js": "0.10.1",
+    "maplibre-gl": "5.6.2",
+    "next": "16.4.6",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.14",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "22.18.8",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.1",
+    "tailwindcss": "4.1.14",
+    "typescript": "5.9.3",
+    "wrangler": "4.42.0"
+  }
+}

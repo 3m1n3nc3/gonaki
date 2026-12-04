@@ -1,0 +1,20 @@
+# The app runs an in-browser Fiber node, which needs a cross-origin isolated page.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+
+# JoyID signs in a popup, which isolation would break, so the wallet tab is not isolated.
+/joyid/*
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
+
+/fiber-js.js
+  Cache-Control: public, max-age=86400
+
+# JoyID shows the app icon in its popup on another origin.
+/icon-192.png
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
