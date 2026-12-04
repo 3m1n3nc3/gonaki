@@ -106,6 +106,10 @@ class Payment(Base):
     expires_at: Mapped[datetime | None]
     settle_ms: Mapped[int | None] = mapped_column(Integer)
     error: Mapped[str | None] = mapped_column(Text)
+    scan_id: Mapped[int | None] = mapped_column(ForeignKey("scans.id", ondelete="SET NULL"))
+    budget_id: Mapped[int | None] = mapped_column(ForeignKey("budgets.id", ondelete="SET NULL"))
+    refund_of: Mapped[int | None] = mapped_column(ForeignKey("payments.id"))
+    checked_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     settled_at: Mapped[datetime | None]
 
@@ -134,7 +138,7 @@ class Scan(Base):
     completed_at: Mapped[datetime | None]
 
     field: Mapped[Field] = relationship()
-    payment: Mapped[Payment | None] = relationship()
+    payment: Mapped[Payment | None] = relationship(foreign_keys=[payment_id])
     report: Mapped["Report | None"] = relationship(back_populates="scan", uselist=False)
 
 
@@ -226,6 +230,11 @@ class OutbreakAlert(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     likely_pest: Mapped[PestCalendarEntry | None] = relationship()
+
+    @property
+    def centre_point(self) -> tuple[float, float]:
+        point = to_shape(self.centre)
+        return point.x, point.y
 
 
 class OutbreakAlertField(Base):
