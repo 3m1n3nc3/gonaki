@@ -30,11 +30,11 @@ One Python package, `gonaki`, with two services on Railway:
 
 ## Environment
 
-The API and worker read the same variables.
+The API and worker read the same variables. [docs/deploy.md](../docs/deploy.md) shows how to set them on Railway.
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | PostgreSQL with PostGIS, as `postgresql+psycopg://…` |
+| `DATABASE_URL` | PostgreSQL with PostGIS; plain `postgres://` URLs are accepted |
 | `JWT_SECRET` | Signs session and map image tokens |
 | `DEMO_MODE` | `true` shows the sign-in code on screen instead of sending an SMS |
 | `ADMIN_PHONES` | Comma-separated phone numbers that get the admin dashboard |

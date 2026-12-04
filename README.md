@@ -35,7 +35,7 @@ Gonaki runs a single Fiber node. Customers never trust Gonaki with their keys: t
 | [`web/`](web) | Next.js + Tailwind installable web app (farmer app and admin dashboard) | Cloudflare |
 | [`backend/`](backend) | Python package `gonaki`: the API, the worker and the shared core (satellite pipeline, crop calendars, payments, AI reports) | Railway (API and worker services) |
 | [`fiber/`](fiber) | Gonaki's Fiber node image and config | Railway (Fiber service) |
-| [`docs/`](docs) | Architecture and Fiber design | |
+| [`docs/`](docs) | Architecture, Fiber design and [deployment](docs/deploy.md) | |
 
 PostgreSQL with PostGIS also runs on Railway.
 
