@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gonaki"
+version = "0.1.0"
+description = "Satellite field health reports, paid per scan over Fiber"
+requires-python = ">=3.12"
+dependencies = [
+  "anthropic>=2.17",
+  "fastapi>=0.115",
+  "geoalchemy2>=0.15",
+  "httpx>=0.27",
+  "mgrs>=1.5",
+  "numpy>=2.0",
+  "pillow>=10.4",
+  "psycopg[binary]>=3.2",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "pyjwt>=2.9",
+  "pyproj>=3.6",
+  "rasterio>=1.4",
+  "shapely>=2.0",
+  "sqlalchemy>=2.0",
+  "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+gonaki-api = "gonaki.api.main:run"
+gonaki-worker = "gonaki.worker.main:run"
+gonaki-migrate = "gonaki.db.migrate:run"
+
+[tool.setuptools.packages.find]
+include = ["gonaki*"]
+
+[tool.setuptools.package-data]
+gonaki = ["db/migrations/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
