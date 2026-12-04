@@ -58,15 +58,25 @@ The web app in `web/` is a static Next.js export served by Cloudflare Workers st
 | `NEXT_PUBLIC_API_URL` | The API service's public URL, for example `https://api-production.up.railway.app` |
 | `NEXT_PUBLIC_CKB_RPC_URL` | Optional. CKB testnet RPC for the in-app node and the wallet tab; defaults to `https://testnet.ckb.dev/` |
 
-Deploy from a machine with Node 22:
+Deploy it from the Cloudflare dashboard with Workers Builds, which also redeploys on every push to `main`:
 
-```sh
-cd web
-npm ci                       # also copies fiber-js into public/fiber-js.js
-NEXT_PUBLIC_API_URL=https://… npm run deploy
-```
+1. Go to **Workers & Pages** and select **Create application**. Pick **GitHub**, sign in, and choose `3m1n3nc3/gonaki`.
+2. Set up the build:
 
-`npm run deploy` builds and runs `wrangler deploy`, which needs `wrangler login` or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To deploy on every push instead, connect the repository in Cloudflare Workers Builds with root directory `web`, build command `npm run build`, deploy command `npx wrangler deploy`, and the variables above as build variables.
+   | Setting | Value |
+   |---|---|
+   | Project name | `gonaki-web` (must match `name` in `web/wrangler.jsonc`) |
+   | Path (under Advanced settings) | `web` |
+   | Build command | `npm run build` |
+   | Deploy command | `npx wrangler deploy` |
+   | Build variables | `NEXT_PUBLIC_API_URL`, optionally `NEXT_PUBLIC_CKB_RPC_URL`, and `NODE_VERSION` = `22` |
+
+3. Deploy. Workers Builds installs the dependencies (which copies fiber-js into `public/fiber-js.js`), builds the static export into `out/`, and serves it with the headers in `public/_headers`.
+4. The app is live at `https://gonaki-web.<your-subdomain>.workers.dev`. To use your own domain, open the Worker's **Settings** > **Domains & Routes** and add a custom domain on a zone in the same account.
+
+The production branch is the repository's default branch, `main`; change it under **Settings** > **Build** > **Branch control**. Build variables live under **Settings** > **Build** > **Build Variables and Secrets** and only take effect on the next build: retry the latest one from **View build history** on the **Deployments** tab, or push a commit.
+
+To deploy from a machine instead, run `npm ci` and then `NEXT_PUBLIC_API_URL=https://… npm run deploy` in `web/`; Wrangler asks you to log in to Cloudflare.
 
 Then set `CORS_ORIGINS` on Railway to the app's origin (the `*.workers.dev` URL or a custom domain).
 
