@@ -18,7 +18,9 @@ class Migrator:
 
         with self.engine.begin() as conn:
             conn.execute(text("SELECT pg_advisory_xact_lock(727274)"))
-            conn.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"))
+            conn.execute(text(
+                "CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+            ))
             done = set(conn.execute(text("SELECT name FROM schema_migrations")).scalars())
 
             for name, sql in self._files():

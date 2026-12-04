@@ -25,7 +25,7 @@ fiber-js needs a cross-origin isolated page (COOP `same-origin` + COEP `require-
 
 1. The API creates an invoice on the Gonaki node (`new_invoice`) for the scan's price in CKB, converted from naira at the moment of the quote.
 2. The in-app node pays it (`send_payment` with the invoice).
-3. The API confirms with `get_invoice` that the status is `Paid` before it queues the scan. The worker also reconciles open invoices in case the app closes mid-payment.
+3. The app tells the API the payment succeeded. The API checks `get_invoice` until the status is `Paid` (it moves Open → Received → Paid within about 200 ms of the payer seeing success, so the API waits up to three seconds) and then queues the scan. The worker also reconciles open invoices in case the app closes mid-payment.
 
 If no clear image exists for the field, no invoice is created, so a cloudy week costs nothing.
 
@@ -37,6 +37,8 @@ The Gonaki node can't pull money from a channel, and the customer's in-app node 
 2. Each automatic scan, and each caretaker bonus, is recorded against that budget in Gonaki's ledger.
 3. Caretaker bonuses go out from the Gonaki node by keysend to the caretaker's own in-app node.
 4. Whatever is left when the owner turns auto-scans off or the season ends is refunded by keysend into the owner's channel.
+
+Every keysend is recorded as a queued payment in the same database transaction as the ledger entry that owes it. The worker marks it as sending and commits before calling `send_payment`, so a retried job never pays twice. If the node gives no answer the payment is marked unknown for follow-up rather than failed, because the money may have moved. A refused keysend puts the money back in the budget. A settled invoice with nothing left to pay for (a replaced budget, a deleted field) is refunded to the payer at the amount they paid.
 
 ## Things the app handles
 
