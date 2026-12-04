@@ -1,0 +1,57 @@
+# Deploying Gonaki
+
+Everything except the web app runs in one Railway project on CKB testnet. The web app runs on Cloudflare.
+
+| Railway service | Source | Start | Notes |
+|---|---|---|---|
+| `postgis` | Railway's PostGIS template | | The standard Railway Postgres image has no PostGIS |
+| `fiber` | `fiber/` (Dockerfile) | image entrypoint | Volume at `/fiber`, public domain on port 8228 |
+| `api` | `backend/` | `gonaki-api` | Pre-deploy command `gonaki-migrate`, public domain |
+| `worker` | `backend/` | `gonaki-worker` | No public domain |
+
+## 1. Database
+
+Add the PostGIS template to the project. The API and worker read its connection string as `DATABASE_URL`; a plain `postgresql://` URL is accepted.
+
+## 2. Fiber node
+
+1. Create a key pair for RPC tokens: `pip install biscuit-python`, then `python fiber/scripts/biscuit_token.py keypair`. Keep the private key outside Railway.
+2. Create the `fiber` service from the `fiber/` directory and mount a volume at `/fiber`.
+3. Set its variables:
+
+   | Variable | Value |
+   |---|---|
+   | `GONAKI_CKB_SECRET_KEY` | Hex key of the node's CKB wallet (first start only) |
+   | `FIBER_SECRET_KEY_PASSWORD` | Any strong password; encrypts the key on the volume |
+   | `RPC_BISCUIT_PUBLIC_KEY` | The `ed25519/…` public key from step 1 |
+   | `GONAKI_PUBLIC_HOST` | The service's public domain, for example `fiber-production.up.railway.app` |
+
+4. Give the service a public domain that targets port 8228. Browsers reach the node there over `wss`. Never expose port 8227 (RPC).
+5. Find the wallet's testnet address with `ckb-cli util key-info --privkey-path <file holding the key>`. Fund it from the testnet faucet in several separate transfers of at least 400 CKB, so concurrent channel opens each find their own cell (see [`fiber/README.md`](../fiber/README.md#wallet-cells)).
+6. Mint an RPC token for the backend: `FIBER_BISCUIT_PRIVATE_KEY=… python fiber/scripts/biscuit_token.py token --days 90`. Renew it before it expires.
+
+## 3. API and worker
+
+Create both services from the `backend/` directory with the start commands in the table. Give the API `gonaki-migrate` as its pre-deploy command, which applies migrations and seeds the pest calendar before each deploy. Both services need the same variables, so set them once as shared variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Reference to the PostGIS service's `DATABASE_URL` |
+| `JWT_SECRET` | A long random string |
+| `DEMO_MODE` | Leave at the default `true`: the sign-in code is shown on screen, and no SMS sender exists yet |
+| `ADMIN_PHONES` | Comma-separated admin phone numbers, for example `+2348030000000` |
+| `CORS_ORIGINS` | The web app's origin on Cloudflare |
+| `FIBER_RPC_URL` | `http://fiber.railway.internal:8227` |
+| `FIBER_RPC_TOKEN` | The token from step 2.6 |
+| `FIBER_PUBLIC_PEER` | `/dns4/<GONAKI_PUBLIC_HOST>/tcp/443/wss/p2p/<node peer id>` |
+| `ANTHROPIC_API_KEY` | Claude API key. Without it, scans still work but every report is marked failed |
+| `NGN_PER_CKB` | Starting naira price of one CKB; admins can change it later |
+
+The node announces this exact address in the `addresses` field of its `node_info` RPC once `GONAKI_PUBLIC_HOST` is set.
+
+## 4. Check it
+
+- `GET /health` on the API answers `{"ok": true}`.
+- `GET /config` shows the node's `pubkey`. A `null` pubkey means the API can't reach the node: check `FIBER_RPC_URL` and the token.
+- The worker logs `worker started`, and every five minutes queues reconciliation, due auto-scans and outbreak detection.
+- From a machine with a second Fiber node that has a channel to Gonaki, `backend/scripts/fiber_e2e.py` runs the paid flow end to end.
