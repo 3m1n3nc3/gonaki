@@ -4,10 +4,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY pyproject.toml ./
 COPY gonaki ./gonaki
-RUN pip install .
+RUN pip install . \
+    && python -c "import rasterio, pyproj, shapely, PIL, psycopg"
 
 CMD ["gonaki-api"]
