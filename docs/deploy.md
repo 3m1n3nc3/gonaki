@@ -6,8 +6,8 @@ Everything except the web app runs in one Railway project on CKB testnet. The we
 |---|---|---|---|
 | `postgis` | Railway's PostGIS template | | The standard Railway Postgres image has no PostGIS |
 | `fiber` | `fiber/` (Dockerfile) | image entrypoint | Volume at `/fiber`, public domain on port 8228 |
-| `api` | `backend/` | `gonaki-api` | Pre-deploy command `gonaki-migrate`, public domain |
-| `worker` | `backend/` | `gonaki-worker` | No public domain |
+| `api` | `backend/` (Dockerfile) | `gonaki-api` | Pre-deploy command `gonaki-migrate`, public domain |
+| `worker` | `backend/` (Dockerfile) | `gonaki-worker` | No public domain |
 
 ## 1. Database
 
@@ -16,7 +16,7 @@ Add the PostGIS template to the project. The API and worker read its connection 
 ## 2. Fiber node
 
 1. Create a key pair for RPC tokens: `pip install biscuit-python`, then `python fiber/scripts/biscuit_token.py keypair`. Keep the private key outside Railway.
-2. Create the `fiber` service from the `fiber/` directory and mount a volume at `/fiber`.
+2. Create the `fiber` service from the `fiber/` directory and mount a Railway volume at `/fiber`. The volume is declared only on the service, since Railway rejects `VOLUME` in Dockerfiles.
 3. Set its variables:
 
    | Variable | Value |
@@ -32,7 +32,7 @@ Add the PostGIS template to the project. The API and worker read its connection 
 
 ## 3. API and worker
 
-Create both services from the `backend/` directory with the start commands in the table. Give the API `gonaki-migrate` as its pre-deploy command, which applies migrations and seeds the pest calendar before each deploy. Both services need the same variables, so set them once as shared variables:
+Create both services with root directory `/backend` and the start commands in the table. Railway builds them from `backend/Dockerfile`, which installs the `gonaki` package and its console scripts. Give the API `gonaki-migrate` as its pre-deploy command, which applies migrations and seeds the pest calendar before each deploy. Both services need the same variables, so set them once as shared variables:
 
 | Variable | Value |
 |---|---|
