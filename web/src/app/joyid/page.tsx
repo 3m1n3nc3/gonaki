@@ -106,7 +106,7 @@ export default function JoyIdTab() {
       const tx = ccc.Transaction.from(transformers.transactionTo(current.tx));
       const hash = tx.hash();
       const signed = await signer.signOnlyTransaction(tx);
-      if (signed.hash() !== hash) throw new Error("The wallet changed the transaction, so it can't fund the channel.");
+      if (signed.hash() !== hash) throw new Error("Your wallet changed the payment while signing it, so it can't be used. Try again.");
 
       tab.current!.signed(current.id, transformers.transactionFrom(signed));
       setStatus(t("signedGoBack"));

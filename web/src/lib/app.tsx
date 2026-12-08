@@ -50,7 +50,7 @@ export function AppProvider({ children, node = true }: { children: ReactNode; no
   useEffect(() => {
     if (!node || !user || !config || fiber) return;
     if (!config.payment.pubkey) {
-      setFiberError("Gonaki's payment node is offline. Try again later.");
+      setFiberError("Gonaki payments are down at the moment. Try again later.");
       return;
     }
 
