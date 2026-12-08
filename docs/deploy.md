@@ -94,6 +94,8 @@ Deploy it from the Cloudflare dashboard with Workers Builds, which also redeploy
 
 The production branch is the repository's default branch, `main`; change it under **Settings** > **Build** > **Branch control**. Build variables live under **Settings** > **Build** > **Build Variables and Secrets** and only take effect on the next build: retry the latest one from **View build history** on the **Deployments** tab, or push a commit.
 
+Pushes to other branches build a Worker Preview with `npx wrangler preview`, which needs the `previews` block in `web/wrangler.jsonc` and Wrangler 4.135 or later. Preview builds take their settings from the Worker's **Previews Base** build settings, so set `NEXT_PUBLIC_API_URL` and `NODE_VERSION` there as well.
+
 To deploy from a machine instead, run `npm ci` and then `NEXT_PUBLIC_API_URL=https://… npm run deploy` in `web/`; Wrangler asks you to log in to Cloudflare.
 
 Then set `CORS_ORIGINS` on Railway to the app's origin (the `*.workers.dev` URL or a custom domain).
