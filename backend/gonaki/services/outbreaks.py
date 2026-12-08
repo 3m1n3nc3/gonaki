@@ -109,7 +109,7 @@ class OutbreakDetector:
         pest = self.session.execute(text(LIKELY_PEST), {"crop": cluster["crop"]}).mappings().first()
         summary = (
             f"{cluster['fields_weakened']} of {cluster['fields_total']} {cluster['crop']} fields within {RADIUS_KM:.0f} km "
-            f"weakened in the last {LOOKBACK_DAYS} days."
+            f"got weaker in the last {LOOKBACK_DAYS} days."
         )
 
         alert_id = self.session.execute(

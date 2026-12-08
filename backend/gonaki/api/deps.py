@@ -39,7 +39,7 @@ def current_user(authorization: str = Header(default=""), session: Session = Dep
 
 def admin_user(user: User = Depends(current_user)) -> User:
     if not user.is_admin:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only Gonaki admins can do this")
     return user
 
 

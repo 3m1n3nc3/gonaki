@@ -25,22 +25,22 @@ class FieldShape:
     @classmethod
     def from_geojson(cls, geometry: dict) -> "FieldShape":
         if geometry.get("type") != "Polygon":
-            raise FieldShapeError("Field must be a single polygon")
+            raise FieldShapeError("Draw the field as one shape")
 
         try:
             polygon = force_2d(shape(geometry))
         except (ValueError, TypeError, ShapelyError) as exc:
-            raise FieldShapeError("Field outline is not a valid polygon") from exc
+            raise FieldShapeError("We couldn't read that outline. Try drawing it again.") from exc
 
         if not polygon.is_valid or polygon.is_empty:
-            raise FieldShapeError("Field outline crosses itself or is empty")
+            raise FieldShapeError("The outline crosses itself. Tap the corners in order around the field.")
         if not (-180 <= polygon.bounds[0] and polygon.bounds[2] <= 180 and -90 <= polygon.bounds[1] and polygon.bounds[3] <= 90):
             raise FieldShapeError("Coordinates must be longitude, latitude in degrees")
 
         field = cls(polygon)
 
         if field.hectares > MAX_FIELD_HECTARES:
-            raise FieldShapeError(f"Fields larger than {MAX_FIELD_HECTARES:.0f} ha are not supported")
+            raise FieldShapeError(f"That field is bigger than {MAX_FIELD_HECTARES:.0f} hectares. Draw a smaller one.")
 
         return field
 
@@ -48,7 +48,7 @@ class FieldShape:
     def from_pin(cls, lon: float, lat: float, hectares: float) -> "FieldShape":
         """A square field of the given size centred on a dropped pin."""
         if not 0 < hectares <= MAX_FIELD_HECTARES:
-            raise FieldShapeError("Field size must be between 0 and 500 ha")
+            raise FieldShapeError(f"Set a size above 0 and up to {MAX_FIELD_HECTARES:.0f} hectares")
 
         half_side = (hectares * 10_000) ** 0.5 / 2
         east_lon, _, _ = _GEOD.fwd(lon, lat, 90, half_side)

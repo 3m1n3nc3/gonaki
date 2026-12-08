@@ -67,7 +67,7 @@ class LoginCodes:
             raise AuthError("Too many wrong codes. Try again in a few minutes.")
         if not hmac.compare_digest(record.code_hash, self._hash(phone, code.strip())):
             record.attempts += 1
-            raise AuthError("Wrong code")
+            raise AuthError("That code isn't right. Try again.")
 
         self.session.delete(record)
 

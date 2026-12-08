@@ -38,7 +38,7 @@ def confirm(payment_id: int, body: ConfirmRequest, user: User = Depends(current_
     try:
         svc.checkout().confirm(payment, body.settle_ms, wait_seconds=CONFIRM_WAIT_SECONDS)
     except PaymentRailError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Could not reach the payment node") from exc
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "We couldn't reach the payment service. Try again shortly.") from exc
 
     session.commit()
     return PaymentOut.of(payment)
