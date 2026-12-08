@@ -36,13 +36,13 @@ export const PAYMENT_PURPOSE: Record<Payment["purpose"], string> = {
 };
 
 export const SEVERITY: Record<NonNullable<Report["severity"]>, string> = {
-  ok: "Fine",
+  ok: "All good",
   watch: "Keep an eye on it",
   urgent: "Urgent",
 };
 
 export const REPORT_STATUS: Record<Report["status"], string> = {
-  pending: "Being written",
+  pending: "Writing…",
   done: "Ready",
   failed: "Failed",
 };
