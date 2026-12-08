@@ -17,13 +17,13 @@ export default function AdminOutbreaks() {
 
   return (
     <>
-      <PageHead title="Outbreak map" note="Clusters where many fields of the same crop weakened in the same week. Farmers nearby are alerted." />
+      <PageHead title="Outbreak map" note="Places where many fields of the same crop got weaker in the same week. We warn the farmers nearby." />
       <ErrorNote message={alerts.error} />
       <div className="h-96 overflow-hidden rounded-[14px] bg-white">
         <MapView points={points} />
       </div>
       {!alerts.data && !alerts.error && <Loading />}
-      {alerts.data?.items.length === 0 && <p className="m-0 text-sm text-muted">No outbreaks found yet.</p>}
+      {alerts.data?.items.length === 0 && <p className="m-0 text-sm text-muted">No outbreaks so far.</p>}
 
       <div className="grid gap-3 lg:grid-cols-2">
         {alerts.data?.items.map((a) => (

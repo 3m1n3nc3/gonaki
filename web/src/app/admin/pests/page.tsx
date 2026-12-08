@@ -89,7 +89,7 @@ export default function PestCalendar() {
 
   return (
     <>
-      <PageHead title="Regional pest calendar" note="Which pests and diseases are likely, where and when. The AI reads this for every report and outbreak alert.">
+      <PageHead title="Regional pest calendar" note="Which pests and diseases to expect, where and in which months. Every report and outbreak alert draws on this list.">
         <button className="btn min-h-11 w-auto px-5 text-sm" disabled={!crops.length}
           onClick={() => setEditing(blank(crop || crops[0].key))}>Add entry</button>
       </PageHead>
