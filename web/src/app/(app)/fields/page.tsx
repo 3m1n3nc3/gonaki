@@ -19,16 +19,23 @@ export default function Fields() {
   const alerts = useLoad(() => api.alerts(), []);
   const alert = alerts.data?.items[0];
 
-  const balance = (
-    <Link href="/wallet/" aria-label={t("wallet")}
-      className="flex min-h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-[15px] font-bold text-ink no-underline">
-      <BoltIcon size={16} className="text-brand" />
-      {channel?.ready ? naira(toNaira(channel.localCkb)) : "₦0"}
-    </Link>
+  const actions = (
+    <>
+      {user?.is_admin && (
+        <Link href="/admin/" className="flex min-h-11 flex-none items-center rounded-full bg-brand px-3 text-sm font-bold text-white no-underline">
+          {t("adminView")}
+        </Link>
+      )}
+      <Link href="/wallet/" aria-label={t("wallet")}
+        className="flex min-h-11 flex-none items-center gap-1.5 rounded-full bg-white px-3.5 text-[15px] font-bold text-ink no-underline">
+        <BoltIcon size={16} className="text-brand" />
+        {channel?.ready ? naira(toNaira(channel.localCkb)) : "₦0"}
+      </Link>
+    </>
   );
 
   return (
-    <Screen tabs title={t("myFields")} subtitle={user?.name ? `${t("hello")}, ${user.name}` : undefined} actions={balance}>
+    <Screen tabs title={t("myFields")} subtitle={user?.name ? `${t("hello")}, ${user.name}` : undefined} actions={actions}>
       {alert && (
         <Link href={`/alerts/#alert-${alert.id}`}
           className="flex items-start gap-3 rounded-2xl bg-weakening-soft p-3.5 text-[#4A2F05] no-underline">
