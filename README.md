@@ -1,17 +1,23 @@
 # Gonaki
 
-Gonaki lets farm owners across northern Nigeria see the health of their fields from space, a few naira per scan, paid instantly over [Fiber](https://github.com/nervosnetwork/fiber). No subscription, no drone, and no risky trip to the farm.
+Gonaki shows farm owners in northern Nigeria how their fields are doing, using satellite pictures. Each scan costs a few hundred naira and is paid in about a second over [Fiber](https://github.com/nervosnetwork/fiber). There's no subscription, no drone, and no need to make a risky trip out to the farm.
 
 *Gona* is Hausa for farm.
 
 ## How it works
 
-1. A farm owner opens the Gonaki web app on their phone, picks Hausa or English, and connects their CKB wallet (for example JoyID).
-2. Their wallet funds a Fiber payment channel between an in-app Fiber node (fiber-js, running in the browser) and Gonaki's Fiber node. The channel holds the season's scan money. The owner can close it at any time and the unspent balance returns to their wallet.
-3. They draw a field on the map and tell Gonaki the crop and planting date.
-4. Each scan costs a few naira, paid from the channel in about a second. Gonaki fetches the newest clear Sentinel-2 image, builds a health map of the field, and compares it with earlier scans.
-5. An AI report explains what changed, in Hausa and English, with likely causes drawn from the crop calendar and the regional pest and disease calendar. It never states a certain diagnosis.
-6. Optional extras: automatic scans every few days under a spending cap, outbreak alerts when nearby fields of the same crop weaken together, and a bonus paid over Fiber to the farm's caretaker when a flagged patch recovers.
+1. A farm owner opens Gonaki on their phone, picks Hausa or English, and signs in with their phone number.
+2. They draw their field on the map, or drop a pin and give its size, and tell Gonaki the crop and when it was planted.
+3. They set some money aside for the season from their CKB wallet (for example JoyID). That money sits in a Fiber payment channel between their phone and Gonaki. They can take out whatever is left at any time.
+4. When they want to check the field, they tap Scan. The price leaves the channel, Gonaki pulls the newest clear Sentinel-2 picture of the field, and draws a map of where the crop is healthy, weakening or stressed. It also shows what changed since the last scan.
+5. A short report in Hausa and English explains what the map shows and what to check on the ground this week. It is written by AI using the crop calendar and the pests and diseases common in the region at that time of year. It never claims to know for sure what is wrong.
+6. If the satellite can't get a clear picture (clouds, mostly), the owner doesn't pay.
+
+Owners can also:
+
+- let Gonaki scan the field every few days, paid from a season budget they set once,
+- get warned when many nearby fields of the same crop get weaker in the same week, which can mean a pest or disease is spreading,
+- reward the person who looks after the farm. When a weak patch from one scan is healthy again in the next, the caretaker gets a bonus straight away over Fiber.
 
 ## Fiber in Gonaki
 
@@ -20,13 +26,13 @@ Every payment in Gonaki moves over Fiber:
 | Flow | From | To | How |
 |---|---|---|---|
 | Channel top-up | Owner's CKB wallet | Owner's in-app Fiber node ↔ Gonaki node | `open_channel_with_external_funding`, signed by the owner's wallet |
-| Pay per scan | Owner's in-app node | Gonaki node | Invoice from `new_invoice`, paid with `send_payment` |
+| Paying for a scan | Owner's in-app node | Gonaki node | Invoice from `new_invoice`, paid with `send_payment` |
 | Auto-scan budget | Owner's in-app node | Gonaki node | One invoice for the season's cap, spent scan by scan |
 | Caretaker bonus | Gonaki node | Caretaker's in-app node | Keysend, deducted from the owner's budget |
 | Refund of unused budget | Gonaki node | Owner's in-app node | Keysend |
 | Close | Channel | Owner's CKB wallet | Cooperative `shutdown_channel` |
 
-Gonaki runs a single Fiber node. Customers never trust Gonaki with their keys: the in-app node is non-custodial and the funding wallet signs every channel it opens. Details are in [docs/fiber.md](docs/fiber.md).
+Gonaki runs one Fiber node. Each farmer runs their own small Fiber node inside the web app, and their wallet signs every channel it opens, so Gonaki never holds anyone's keys. [docs/fiber.md](docs/fiber.md) has the details.
 
 ## Repository layout
 
@@ -41,4 +47,4 @@ PostgreSQL with PostGIS also runs on Railway.
 
 ## Status
 
-Built for the Nervos "Show Me the Use Case" Fiber hackathon (December 2026). Runs on CKB testnet. See [docs/architecture.md](docs/architecture.md) for what is live and what is mocked.
+Built for the Nervos "Show Me the Use Case" Fiber hackathon in December 2026. It runs on CKB testnet. [docs/architecture.md](docs/architecture.md) lists which parts are real and which are stand-ins for the demo.
