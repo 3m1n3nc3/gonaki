@@ -7,7 +7,7 @@ const LANG_KEY = "gonaki.lang";
 
 /** Interface text in English and Hausa. The Hausa is a draft for a native speaker to review. */
 const STRINGS = {
-  tagline: ["Know how your farm is doing, without the trip. Pay only for the scans you need.", "Ka san halin gonarka ba tare da ka je ba. Ka biya kuɗin binciken da kake bukata kawai."],
+  tagline: ["How is your farm today? Pay only for the scans you need.", "Yaya gonarka take yau? Ka biya kuɗin binciken da kake bukata kawai."],
   chooseLanguage: ["Choose your language", "Zaɓi harshe"],
   bothLanguages: ["Reports come in both. You can switch later.", "Rahotanni suna zuwa da harsunan biyu. Za ka iya canzawa daga baya."],
   phone: ["Phone number", "Lambar waya"],

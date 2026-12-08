@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Gonaki",
-  description: "Know how your farm is doing, without the trip. Pay per satellite scan over Fiber.",
+  description: "How is your farm today? Pay per satellite scan over Fiber.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon-192.png" },
 };

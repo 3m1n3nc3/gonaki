@@ -1,7 +1,7 @@
 {
   "name": "Gonaki",
   "short_name": "Gonaki",
-  "description": "Know how your farm is doing, without the trip. Pay per satellite scan over Fiber.",
+  "description": "How is your farm today? Pay per satellite scan over Fiber.",
   "start_url": "/fields/",
   "display": "standalone",
   "background_color": "#ECEFE9",
