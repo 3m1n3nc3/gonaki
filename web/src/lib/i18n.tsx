@@ -103,7 +103,7 @@ const STRINGS = {
   share: ["Share", "Aika"],
   channelWithGonaki: ["Your Fiber balance", "Kuɗinka a Fiber"],
   addMoney: ["Add money", "Ƙara kuɗi"],
-  closeChannel: ["Withdraw it all", "Cire duka"],
+  closeChannel: ["Withdraw all", "Cire duka"],
   payments: ["Payments", "Biya"],
   noPayments: ["No payments yet.", "Babu biya tukuna."],
   signOut: ["Sign out", "Fita"],
