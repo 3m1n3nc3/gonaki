@@ -44,10 +44,28 @@ Create both services with root directory `/backend` and the start commands in th
 | `FIBER_RPC_URL` | `http://fiber.railway.internal:8227` |
 | `FIBER_RPC_TOKEN` | The token from step 2.6 |
 | `FIBER_PUBLIC_PEER` | `/dns4/<GONAKI_PUBLIC_HOST>/tcp/443/wss/p2p/<node peer id>` |
-| `ANTHROPIC_API_KEY` | Claude API key. Without it, scans still work but every report is marked failed |
+| `ANTHROPIC_API_KEY` | Claude API key. Without it, scans still work but every report is marked failed, unless reports use Workers AI (see below) |
 | `NGN_PER_CKB` | Starting naira price of one CKB; admins can change it later |
 
 The node announces this exact address in the `addresses` field of its `node_info` RPC once `GONAKI_PUBLIC_HOST` is set.
+
+### Report provider
+
+The worker writes AI reports with Claude by default. For testing on Cloudflare Workers AI's free tier instead, add these shared variables alongside the others:
+
+| Variable | Value |
+|---|---|
+| `REPORT_PROVIDER` | `workers_ai` (default `anthropic`) |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID shown in the Cloudflare dashboard under **Workers AI** |
+| `CLOUDFLARE_API_TOKEN` | A Workers AI API token, created as below |
+| `WORKERS_AI_MODEL` | Optional. Defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; the model must support [JSON mode](https://developers.cloudflare.com/workers-ai/features/json-mode/) |
+| `REPORT_MODEL` | Optional. The Claude model used when `REPORT_PROVIDER` is `anthropic` (default `claude-opus-5-5`) |
+
+To create the token, open **Workers AI** in the Cloudflare dashboard, select **Use REST API**, then **Create a Workers AI API Token**. Copy the token and the account ID shown on that page. A token made by hand instead needs both **Workers AI - Read** and **Workers AI - Edit**.
+
+On Railway, a shared variable reaches a service only through a service variable that references it, for example `CLOUDFLARE_API_TOKEN=${{shared.CLOUDFLARE_API_TOKEN}}`. Only the worker writes reports, so the worker is the service that needs these references; redeploy it after changing them. An unknown `REPORT_PROVIDER` value, or missing credentials, marks every report failed as not configured.
+
+The free tier gives 10,000 Neurons a day and resets at 00:00 UTC. One report with Llama 3.3 70B uses roughly 300–500 Neurons, so expect about 20–30 reports a day. Once the allowance is spent, Workers AI refuses further requests and each new report is marked failed without retrying; the reason is saved in the report's `error` column, while the app shows its usual "report failed" message. Reports from Workers AI are noticeably weaker than Claude's, especially in Hausa, so switch back to `anthropic` for the demo.
 
 ## 4. Web app
 

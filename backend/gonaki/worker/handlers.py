@@ -1,7 +1,6 @@
 import logging
 from datetime import date
 
-import anthropic
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,6 +9,7 @@ from gonaki.db.models import Field, Payment, Report, Scan
 from gonaki.jobs import JobQueue
 from gonaki.payments import PaymentRailError
 from gonaki.reports.generator import ReportGenerator
+from gonaki.reports.providers import ReportProvider
 from gonaki.services.container import Services
 from gonaki.services.outbreaks import OutbreakDetector
 
@@ -24,7 +24,7 @@ class JobHandlers:
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        self._claude = anthropic.Anthropic(api_key=settings.anthropic_api_key, max_retries=3) if settings.anthropic_api_key else None
+        self._report_provider = ReportProvider.from_settings(settings)
 
     def handle(self, session: Session, kind: str, payload: dict) -> None:
         handler = getattr(self, f"_{kind}", None)
@@ -66,13 +66,13 @@ class JobHandlers:
             services.checkout().refund_scan(scan)
 
     def _report(self, session: Session, payload: dict) -> None:
-        if self._claude is None:
-            self._failed_report(session, payload["scan_id"], "Reports are not configured")
+        if self._report_provider is None:
+            self._failed_report(session, payload["scan_id"], f"Reports are not configured for provider {self.settings.report_provider}")
             return
 
         scan = session.get(Scan, payload["scan_id"])
         if scan is not None:
-            ReportGenerator(session, self._claude, self.settings.report_model).generate(scan)
+            ReportGenerator(session, self._report_provider).generate(scan)
 
     def _bonus(self, session: Session, payload: dict) -> None:
         scan = session.get(Scan, payload["scan_id"])

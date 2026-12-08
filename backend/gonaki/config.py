@@ -30,8 +30,12 @@ class Settings(BaseSettings):
     scene_lookback_days: int = 45
     max_field_cloud_fraction: float = 0.1
 
+    report_provider: str = "anthropic"
     anthropic_api_key: str = ""
     report_model: str = "claude-opus-5-5"
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
+    workers_ai_model: str = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
     worker_poll_seconds: float = 2.0
     scheduler_interval_seconds: int = 300
