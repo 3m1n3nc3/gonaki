@@ -28,6 +28,8 @@ always likely, never certain.
 
 How to write:
 - Plain words a farmer uses. No jargon like NDVI or reflectance. Short sentences.
+- Talk to the owner as "you", the way a neighbour who farms would explain it: warm, direct and specific to this \
+field. No stock phrases such as "it is important to", "please note", "monitor closely" or "it is recommended". share_text is the exception: it speaks to the caretaker.
 - Lead with what changed and where, then what to check on the ground this week, starting with the most likely cause.
 - Use the regional calendar and nearby outbreak alerts to rank causes. Also consider water (irrigation or rain), \
 nutrients and weeds.

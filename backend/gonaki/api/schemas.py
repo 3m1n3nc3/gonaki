@@ -80,7 +80,7 @@ class FieldCreate(BaseModel):
         if self.season not in CROPS[self.crop].seasons:
             raise ValueError(f"{CROPS[self.crop].name} is not grown in the {self.season} season here")
         if (self.boundary is None) == (self.pin is None):
-            raise ValueError("Send either a drawn boundary or a pin with a size")
+            raise ValueError("Draw the field, or drop a pin and set its size")
         return self
 
 

@@ -35,7 +35,7 @@ class BudgetLedger:
         current = self.open_for(field_id)
 
         if current and current.status == "active":
-            raise ValueError("This field already has an active budget")
+            raise ValueError("This field already has a season budget running")
         if current:
             current.status = "closed"
             current.closed_at = datetime.now(timezone.utc)

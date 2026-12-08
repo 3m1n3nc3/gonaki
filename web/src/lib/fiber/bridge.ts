@@ -60,7 +60,7 @@ export class WalletBridge {
       const timer = setInterval(send, RESEND_MS);
       const timeout = setTimeout(() => {
         done();
-        reject(new Error("The wallet tab did not answer. Open it and try again."));
+        reject(new Error("The wallet tab didn't answer. Open it and try again."));
       }, SIGN_TIMEOUT_MS);
       const done = () => {
         clearInterval(timer);

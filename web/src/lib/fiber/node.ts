@@ -151,7 +151,7 @@ export class InAppFiber {
 
   /** Builds the funding transaction, has the wallet tab sign it unchanged, and submits it. */
   async openChannel(amountCkb: number, wallet: WalletInfo, bridge: WalletBridge, onSeen?: () => void): Promise<string> {
-    if (!(await this.ensureConnected())) throw new Error("Can't reach Gonaki's node right now. Try again in a moment.");
+    if (!(await this.ensureConnected())) throw new Error("Can't reach Gonaki payments right now. Try again soon.");
 
     const opened = await this.rpc("open_channel_with_external_funding", {
       pubkey: this.gonakiPubkey,

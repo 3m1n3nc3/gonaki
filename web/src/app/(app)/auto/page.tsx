@@ -53,7 +53,8 @@ export default function AutoScan() {
   const start = () => run(async () => {
     const created = await api.startBudget(fieldId!, cap, days);
     const request = created.funding_payment?.request;
-    if (!request || !fiber) throw new Error(t("addMoney"));
+    if (!fiber) throw new Error(t("startingWallet"));
+    if (!request) throw new Error(t("paymentNotThrough"));
 
     const result = await fiber.payInvoice(request);
     if (result.status === "Failed") throw new Error(result.error ?? t("paymentNotThrough"));
@@ -68,7 +69,7 @@ export default function AutoScan() {
   const stop = () => run(async () => {
     const refund = await api.stopBudget(fieldId!);
     await Promise.all([budget.reload(), field.reload()]);
-    if (refund) setNote(`${naira(refund.amount_ngn)} → ${t("wallet")}`);
+    if (refund) setNote(t("refundSent", { a: naira(refund.amount_ngn) }));
   });
 
   const saveField = (body: object) => run(async () => {

@@ -39,7 +39,7 @@ def current_user(authorization: str = Header(default=""), session: Session = Dep
 
 def admin_user(user: User = Depends(current_user)) -> User:
     if not user.is_admin:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only Gonaki admins can do this")
     return user
 
 
@@ -53,13 +53,13 @@ class FieldAccess:
         field = session.get(Field, field_id)
 
         if field is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Field not found")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "We can't find that field")
         if field.owner_id == user.id:
             return field
         if self.allow_caretaker and session.get(FieldCaretaker, (field.id, user.id)):
             return field
 
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Field not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "We can't find that field")
 
     @staticmethod
     def visible_ids(user: User) -> Select:

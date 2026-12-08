@@ -50,7 +50,7 @@ export default function Wallet() {
         </span>
         <span className="text-4xl font-extrabold">{channel?.ready ? naira(toNaira(channel.localCkb)) : "₦0"}</span>
         <span className="text-[13px] opacity-80">
-          {channel ? `${ckb(channel.localCkb)} · ${channel.ready ? t("channelOpen") : channel.state}` : fiberError ?? (fiber ? t("noChannel") : t("startingWallet"))}
+          {channel ? `${ckb(channel.localCkb)} · ${channel.ready ? t("channelOpen") : channel.opening ? t("channelOpening") : t("channelClosing")}` : fiberError ?? (fiber ? t("noChannel") : t("startingWallet"))}
         </span>
       </div>
 

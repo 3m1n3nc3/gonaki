@@ -7,7 +7,7 @@ Gonaki sells one thing: a satellite scan of a field, for a few hundred naira. No
 - **Gonaki node.** One `fnn` node (see [`fiber/`](../fiber)). It issues invoices, receives scan payments, and sends refunds and caretaker bonuses. Its RPC is private and protected by a biscuit token.
 - **In-app node.** Each customer runs a non-custodial Fiber node inside the web app with `@nervosnetwork/fiber-js` (WASM). Its keys and channel state stay in the browser.
 
-There is no Gonaki-run node per customer and no custody of customer funds.
+Gonaki doesn't run a node for each customer and never holds their keys.
 
 ## Opening a channel (top-up)
 
@@ -40,7 +40,7 @@ The Gonaki node can't pull money from a channel, and the customer's in-app node 
 
 Every keysend is recorded as a queued payment in the same database transaction as the ledger entry that owes it. The worker marks it as sending and commits before calling `send_payment`, so a retried job never pays twice. If the node gives no answer the payment is marked unknown for follow-up rather than failed, because the money may have moved. A refused keysend puts the money back in the budget. A settled invoice with nothing left to pay for (a replaced budget, a deleted field) is refunded to the payer at the amount they paid.
 
-## Things the app handles
+## Rough edges the app works around
 
 - A browser node also connects to public peers it learns about through gossip. The app pins the Gonaki node's public key and never assumes the first peer is Gonaki.
 - Mobile browsers drop the WebSocket connection when the tab goes to the background. The app reconnects to the Gonaki node before every payment.
