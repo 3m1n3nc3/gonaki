@@ -1,14 +1,13 @@
-import json
 from datetime import datetime, timezone
 from typing import Literal
 
-import anthropic
 from pydantic import BaseModel
 from pydantic import Field as PydanticField
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from gonaki.db.models import Report, Scan
+from gonaki.reports.providers import ReportProvider, ReportQuotaExhausted
 
 SYSTEM_PROMPT = """You write field health reports for Gonaki, an app that shows farm owners in northern Nigeria \
 how their fields look from space. Many owners live away from the farm and act through a caretaker.
@@ -116,12 +115,11 @@ class ReportContext:
 
 
 class ReportGenerator:
-    """Writes the bilingual AI report for a finished scan with Claude."""
+    """Writes the bilingual AI report for a finished scan with the configured report provider."""
 
-    def __init__(self, session: Session, client: anthropic.Anthropic, model: str):
+    def __init__(self, session: Session, provider: ReportProvider):
         self.session = session
-        self.client = client
-        self.model = model
+        self.provider = provider
         self.context = ReportContext(session)
 
     def generate(self, scan: Scan) -> Report:
@@ -132,28 +130,16 @@ class ReportGenerator:
             report.status, report.error = "failed", f"Scan is {scan.status}"
             return report
 
-        parsed = self._ask(self.context.build(scan))
+        try:
+            parsed = self.provider.write(SYSTEM_PROMPT, self.context.build(scan), FieldReport)
+        except ReportQuotaExhausted as exc:
+            report.status, report.error = "failed", str(exc)
+            return report
+
         report.status = "done"
         report.severity = parsed.severity
         report.content = parsed.model_dump()
-        report.model = self.model
+        report.model = self.provider.model
         report.error = None
 
         return report
-
-    def _ask(self, context: dict) -> FieldReport:
-        response = self.client.beta.messages.parse(
-            model=self.model,
-            max_tokens=16000,
-            system=SYSTEM_PROMPT,
-            thinking={"type": "adaptive"},
-            output_config={"effort": "medium"},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            messages=[{"role": "user", "content": json.dumps(context, default=str)}],
-            output_format=FieldReport,
-        )
-
-        if response.stop_reason == "refusal" or response.parsed_output is None:
-            raise RuntimeError(f"Report model returned no report (stop reason {response.stop_reason})")
-        return response.parsed_output
