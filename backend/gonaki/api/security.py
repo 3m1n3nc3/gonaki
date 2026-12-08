@@ -62,7 +62,7 @@ class LoginCodes:
         record = self.session.get(LoginCode, phone, with_for_update=True)
 
         if record is None or record.expires_at < datetime.now(timezone.utc):
-            raise AuthError("Code expired. Ask for a new one.")
+            raise AuthError("That code has expired. Ask for a new one.")
         if record.attempts >= MAX_CODE_ATTEMPTS:
             raise AuthError("Too many wrong codes. Try again in a few minutes.")
         if not hmac.compare_digest(record.code_hash, self._hash(phone, code.strip())):

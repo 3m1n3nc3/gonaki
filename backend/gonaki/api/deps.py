@@ -53,13 +53,13 @@ class FieldAccess:
         field = session.get(Field, field_id)
 
         if field is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Field not found")
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "We can't find that field")
         if field.owner_id == user.id:
             return field
         if self.allow_caretaker and session.get(FieldCaretaker, (field.id, user.id)):
             return field
 
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Field not found")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "We can't find that field")
 
     @staticmethod
     def visible_ids(user: User) -> Select:

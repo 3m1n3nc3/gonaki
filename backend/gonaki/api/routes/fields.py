@@ -134,7 +134,7 @@ def buy_scan(field: Field = Depends(visible_field), user: User = Depends(current
     try:
         scan = svc.checkout().buy_scan(user, field)
     except PaymentRailError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are unavailable right now. Try again shortly.") from exc
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are down right now. Try again soon.") from exc
 
     session.commit()
     return ScanOut.of(scan, None)
@@ -204,7 +204,7 @@ def start_budget(body: BudgetRequest, field: Field = Depends(owned_field), user:
     except ValueError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     except PaymentRailError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are unavailable right now. Try again shortly.") from exc
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are down right now. Try again soon.") from exc
 
     session.commit()
     return _budget_out(session, budget)

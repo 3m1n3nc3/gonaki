@@ -54,7 +54,7 @@ def accept_invite(token: str, user: User = Depends(current_user), session: Sessi
     invite = session.get(CaretakerInvite, token, with_for_update=True)
 
     if invite is None or invite.used_by or invite.expires_at < datetime.now(timezone.utc):
-        raise HTTPException(status.HTTP_410_GONE, "This invite has expired or was already used")
+        raise HTTPException(status.HTTP_410_GONE, "This invite has expired or been used already")
     field = session.get(Field, invite.field_id)
     if field.owner_id == user.id:
         raise HTTPException(status.HTTP_409_CONFLICT, "This is your own field, so you can't join it as a caretaker")
