@@ -1,7 +1,7 @@
 from datetime import date, datetime
 
 from geoalchemy2 import Geometry
-from geoalchemy2.shape import to_shape
+from geoalchemy2.shape import from_shape, to_shape
 from sqlalchemy import ARRAY, BigInteger, Boolean, Date, Float, ForeignKey, Integer, LargeBinary, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -60,6 +60,11 @@ class Field(Base):
 
     def shape(self) -> FieldShape:
         return FieldShape(to_shape(self.boundary))
+
+    def reshape(self, shape: FieldShape) -> None:
+        self.boundary = from_shape(shape.polygon, srid=4326)
+        self.hectares = shape.hectares
+        self.mgrs_tile = shape.mgrs_tile
 
     def growth(self, on: date) -> GrowthStatus:
         """Where the crop is in its season on a date, assuming the usual planting date when none was given."""
