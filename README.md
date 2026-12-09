@@ -1,6 +1,6 @@
 # Gonaki
 
-Gonaki shows farm owners in northern Nigeria how their fields are doing, using satellite pictures. Each scan costs a few hundred naira and is paid in about a second over [Fiber](https://github.com/nervosnetwork/fiber). There's no subscription, no drone, and no need to make a risky trip out to the farm.
+Gonaki shows farm owners how their fields are doing, using satellite pictures. Each scan costs a few hundred naira and is paid in about a second over [Fiber](https://github.com/nervosnetwork/fiber). There's no subscription, no drone, and no need to make a risky trip out to the farm. The first pilot runs in northern Nigeria, but it works for any farm.
 
 *Gona* is Hausa for farm.
 
