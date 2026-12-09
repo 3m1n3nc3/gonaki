@@ -4,6 +4,10 @@ Gonaki shows farm owners how their fields are doing, using satellite pictures. E
 
 *Gona* is Hausa for farm.
 
+## Pitch
+
+[Gonaki pitch (PDF)](docs/gonaki-pitch.pdf): the problem, how Gonaki works, why it runs on Fiber, and the northern Nigeria pilot.
+
 ## Demo videos
 
 Recorded on the live testnet app. The first one follows a single farmer from sign-up to the admin's view, and the rest cover one part each.
