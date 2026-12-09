@@ -40,7 +40,8 @@ Create both services with root directory `/backend` and the start commands in th
 | `JWT_SECRET` | A long random string |
 | `DEMO_MODE` | Leave at the default `true`: the sign-in code is shown on screen, and no SMS sender exists yet |
 | `ADMIN_PHONES` | Comma-separated admin phone numbers, for example `+2348030000000` |
-| `CORS_ORIGINS` | The web app's origin on Cloudflare |
+| `CORS_ORIGINS` | Comma-separated web app origins: the custom domain and `https://gonaki-web.<your-subdomain>.workers.dev` |
+| `CORS_ORIGIN_REGEX` | Optional. Origins matched by pattern, for Cloudflare preview URLs, for example `https://[a-z0-9-]+-gonaki-web\.<your-subdomain>\.workers\.dev` |
 | `FIBER_RPC_URL` | `http://fiber.railway.internal:8227` |
 | `FIBER_RPC_TOKEN` | The token from step 2.6 |
 | `FIBER_PUBLIC_PEER` | `/dns4/<GONAKI_PUBLIC_HOST>/tcp/443/wss/p2p/<node peer id>` |
@@ -98,7 +99,7 @@ Pushes to other branches build a Worker Preview with `npx wrangler preview`, whi
 
 To deploy from a machine instead, run `npm ci` and then `NEXT_PUBLIC_API_URL=https://… npm run deploy` in `web/`; Wrangler asks you to log in to Cloudflare.
 
-Then set `CORS_ORIGINS` on Railway to the app's origin (the `*.workers.dev` URL or a custom domain).
+Then set `CORS_ORIGINS` on Railway to every origin the app is served from (the custom domain and `https://gonaki-web.<your-subdomain>.workers.dev`), and `CORS_ORIGIN_REGEX` to a pattern for the preview URLs Cloudflare builds for branches and pull requests.
 
 `web/public/_headers` makes every page cross-origin isolated, which the in-app Fiber node (WebAssembly with threads) needs. `/joyid/` is left out of isolation because JoyID signs in a popup; that tab and the app talk over a `BroadcastChannel`. Admins sign in at `/welcome/` with a phone number listed in `ADMIN_PHONES` and then open `/admin/`.
 

@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     demo_mode: bool = True
     admin_phones: str = ""
     cors_origins: str = "http://localhost:3000"
+    cors_origin_regex: str = ""
 
     fiber_rpc_url: str = "http://127.0.0.1:8227"
     fiber_rpc_token: str = ""

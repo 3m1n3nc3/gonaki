@@ -40,6 +40,7 @@ The API and worker read the same variables. [docs/deploy.md](../docs/deploy.md) 
 | `DEMO_MODE` | `true` shows the sign-in code on screen instead of sending an SMS |
 | `ADMIN_PHONES` | Comma-separated phone numbers that get the admin dashboard |
 | `CORS_ORIGINS` | Comma-separated web app origins |
+| `CORS_ORIGIN_REGEX` | Optional pattern for more web app origins, such as Cloudflare preview URLs |
 | `FIBER_RPC_URL` | Gonaki node RPC over the private network, for example `http://fiber.railway.internal:8227` |
 | `FIBER_RPC_TOKEN` | Biscuit token from `fiber/scripts/biscuit_token.py` |
 | `FIBER_PUBLIC_PEER` | The node's public `wss` multiaddr that in-app nodes dial |
