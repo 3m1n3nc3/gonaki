@@ -140,6 +140,12 @@ const STRINGS = {
   loading: ["Loading…", "Ana lodawa…"],
   tryAgain: ["Try again", "Sake gwadawa"],
   deleteField: ["Delete field", "Share gona"],
+  deleteFieldConfirm: [
+    "Delete {f}? Its scans and reports go with it. If there's season budget left, we send it back to your wallet first. You can't undo this.",
+    "Za a share {f}? Bincike da rahotanninta za su tafi tare da ita. Idan akwai sauran kuɗin kasafin kaka, za mu fara mayar da shi walat ɗinka. Ba za a iya dawo da ita ba.",
+  ],
+  deleteFieldYes: ["Yes, delete it", "Ee, share ta"],
+  deleteFieldKeep: ["Keep it", "A'a, bar ta"],
   history: ["History", "Tarihi"],
   inviteText: ["Join me in looking after {f} on Gonaki: {l}", "Ka shiga kula da {f} a Gonaki: {l}"],
   fieldsWeakened: ["{n} of {m} {c} fields within {k} km got weaker this week", "Gonakin {c} {n} cikin {m} a nisan kilomita {k} sun raunana a wannan makon"],

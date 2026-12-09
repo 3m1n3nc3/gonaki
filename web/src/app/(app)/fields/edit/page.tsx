@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { DeleteField } from "@/components/DeleteField";
 import { FieldForm } from "@/components/FieldForm";
 import { ErrorNote, Loading, Screen } from "@/components/Screen";
 import { api } from "@/lib/api";
@@ -29,6 +30,8 @@ export default function EditField() {
     <FieldForm key={field.data.id} field={field.data} back={back} saveLabel={t("saveChanges")} onSave={async (details, shape) => {
       await api.updateField(field.data!.id, { ...details, ...shape });
       router.push(back);
-    }} />
+    }}>
+      <DeleteField field={field.data} onDeleted={() => router.push("/fields/")} />
+    </FieldForm>
   );
 }
