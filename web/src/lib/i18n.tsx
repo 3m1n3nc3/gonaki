@@ -24,6 +24,7 @@ const STRINGS = {
   map: ["Map", "Taswira"],
   alerts: ["Alerts", "Faɗakarwa"],
   wallet: ["Wallet", "Walat"],
+  adminView: ["Admin", "Gudanarwa"],
   back: ["Back", "Koma baya"],
   week: ["week", "mako"],
   lastScan: ["Last scan", "Bincike na ƙarshe"],

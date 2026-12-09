@@ -25,7 +25,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="flex flex-none flex-col gap-4 bg-brand p-4 text-white md:sticky md:top-0 md:h-dvh md:w-60">
         <span className="flex items-center gap-2 px-2 text-lg font-extrabold"><LeafIcon /> Gonaki admin</span>
-        <nav aria-label="Admin" className="flex gap-1 overflow-x-auto md:flex-col">
+        <nav aria-label="Admin" className="flex gap-1 overflow-x-auto md:flex-1 md:flex-col">
           {NAV.map(([href, label]) => {
             const on = path === href || path + "/" === href;
 
@@ -37,6 +37,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          <Link href="/fields/"
+            className="flex min-h-11 flex-none items-center rounded-[10px] px-3 text-sm font-semibold text-[#D5E6DA] no-underline hover:bg-[#245F3F] hover:text-white md:mt-auto">
+            Farmer view
+          </Link>
         </nav>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-5 md:p-8">
