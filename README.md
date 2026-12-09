@@ -4,6 +4,20 @@ Gonaki shows farm owners how their fields are doing, using satellite pictures. E
 
 *Gona* is Hausa for farm.
 
+## Demo videos
+
+Recorded on the live testnet app. The first one follows a single farmer from sign-up to the admin's view, and the rest cover one part each.
+
+- [Reviewer walkthrough](docs/videos/gonaki-reviewer-walkthrough.mp4) (about 4 minutes)
+- [Signing up and adding a field](docs/videos/1-sign-up-and-map-a-field.mp4)
+- [Adding money once for the season](docs/videos/2-add-money-once-fiber-channel.mp4)
+- [Paying for a scan and reading the report](docs/videos/3-pay-per-scan-and-ai-report.mp4)
+- [Scanning automatically from a season budget](docs/videos/4-season-budget-auto-scans.mp4)
+- [Bringing in a caretaker](docs/videos/5-caretaker-invite-and-bonus.mp4)
+- [Running Gonaki from the admin dashboard](docs/videos/6-admin-dashboard.mp4)
+
+In the recordings, a test key signs in place of a real JoyID account.
+
 ## How it works
 
 1. A farm owner opens Gonaki on their phone, picks Hausa or English, and signs in with their phone number.
