@@ -19,7 +19,7 @@ Gonaki doesn't run a node for each customer and never holds their keys.
 
 Each side of a channel keeps about 100 CKB as reserve, so the customer can spend what they fund above that. The reserve comes back on close.
 
-fiber-js needs a cross-origin isolated page (COOP `same-origin` + COEP `require-corp`), and that isolation breaks the popup JoyID uses to return a signature. The app therefore opens the wallet in a second, non-isolated tab and the two tabs talk over `BroadcastChannel`, resending until the other side acknowledges, because phones pause background tabs.
+fiber-js needs a cross-origin isolated page (COOP `same-origin` + COEP `require-corp`), and that isolation breaks the popup JoyID uses to return a signature. The app therefore opens the wallet in a second, non-isolated tab and the two tabs talk over `BroadcastChannel`, resending until the other side acknowledges, because phones pause background tabs. The app opens that tab itself when the user taps Connect or Add (`/joyid/?for=connect` or `?for=sign`), and the tab closes itself once it is connected or the app has confirmed the signature. Only the newest wallet tab takes sign requests; an older tab that is mid-signing keeps the request and the newer one steps aside.
 
 ## Paying for a scan
 
