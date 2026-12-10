@@ -35,6 +35,8 @@ export default function DrawField() {
   const ready = mode === "draw" ? points.length >= 3 : pin !== null && Number(size) > 0;
 
   const tap = (point: [number, number]) => (mode === "draw" ? setPoints((p) => [...p, point]) : setPin(point));
+  const movePoint = (index: number, point: [number, number]) =>
+    mode === "draw" ? setPoints((p) => p.map((q, i) => (i === index ? point : q))) : setPin(point);
   const undo = () => (mode === "draw" ? setPoints((p) => p.slice(0, -1)) : setPin(null));
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => setCentre([p.coords.longitude, p.coords.latitude]));
   const pickCrop = (key: string) => {
@@ -65,7 +67,7 @@ export default function DrawField() {
   return (
     <form onSubmit={submit} className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">
       <div className="relative h-[46dvh] min-h-72">
-        <MapView drawing={mode === "draw" ? points : pin ? [pin] : []} onTap={tap} center={centre} />
+        <MapView drawing={mode === "draw" ? points : pin ? [pin] : []} onTap={tap} onMovePoint={movePoint} center={centre} />
         <div className="absolute inset-x-4 top-4 flex justify-between">
           <Link href="/fields/" aria-label={t("back")} className={round}><BackIcon /></Link>
           <div className="flex gap-2">
