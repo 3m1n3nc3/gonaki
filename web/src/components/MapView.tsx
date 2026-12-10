@@ -115,7 +115,7 @@ export function MapView({ outline, overlay, drawing, points, onTap, onMovePoint,
     if (!map || !outline?.length) return;
     const bounds = outline.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(outline[0], outline[0]));
 
-    map.fitBounds(bounds, { padding: 48, duration: 0, maxZoom: 17 });
+    map.fitBounds(bounds, { padding: { top: 80, bottom: 48, left: 48, right: 48 }, duration: 0, maxZoom: 17 });
   }, [map, fitKey, !!outline?.length]);
 
   useEffect(() => {

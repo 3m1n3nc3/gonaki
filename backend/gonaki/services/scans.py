@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 import numpy as np
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from gonaki.core.crops import GrowthStatus
@@ -29,6 +29,9 @@ class ScanQuote:
         return self.scene is not None
 
 
+UNFINISHED = ("awaiting_payment", "queued", "processing")
+
+
 class ScanService:
     """Quotes, processes and stores satellite scans of fields."""
 
@@ -50,6 +53,10 @@ class ScanService:
             skipped=skipped,
         )
 
+    def unfinished(self, field_id: int) -> bool:
+        """True while a scan of the field is waiting for payment or still being made."""
+        return self.session.scalar(select(exists().where(Scan.field_id == field_id, Scan.status.in_(UNFINISHED))))
+
     def process(self, scan: Scan) -> None:
         """Reads the scan's scene over the field, builds the health map, and queues the AI report."""
         field = scan.field
@@ -67,7 +74,7 @@ class ScanService:
         previous = self._previous(scan, observation.scene)
         growth = field.growth(observation.scene.acquired_at.date())
         ndvi = observation.ndvi()
-        same_grid = previous is not None and previous.scene_id.split("_")[1] == observation.scene.tile
+        same_grid = previous is not None and _same_window(previous, observation)
         analysis = self.analyzer.analyse(ndvi, observation.inside, growth, _load_grid(previous.ndvi_grid) if same_grid else None)
 
         self._store(scan, observation, growth, analysis, ndvi, previous)
@@ -119,3 +126,11 @@ def _load_grid(blob: bytes | None) -> np.ndarray | None:
     if not blob:
         return None
     return np.load(io.BytesIO(blob), allow_pickle=False).astype("float32")
+
+
+def _same_window(previous: Scan, observation: FieldObservation) -> bool:
+    """True when the earlier scan's pixels line up with this one: same tile and same area, so an edited outline starts afresh."""
+    if previous.scene_id.split("_")[1] != observation.scene.tile or not previous.image_corners:
+        return False
+
+    return np.allclose(previous.image_corners, observation.corners_lonlat)

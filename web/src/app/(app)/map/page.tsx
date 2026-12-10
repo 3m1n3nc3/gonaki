@@ -6,7 +6,7 @@ import { useHealthLabel } from "@/components/Health";
 import { MapView, type Ring } from "@/components/MapView";
 import { ErrorNote } from "@/components/Screen";
 import { TabBar } from "@/components/TabBar";
-import { BackIcon, ChartIcon } from "@/components/icons";
+import { BackIcon, ChartIcon, EditIcon } from "@/components/icons";
 import { api } from "@/lib/api";
 import { day } from "@/lib/format";
 import { useSignedIn } from "@/lib/guard";
@@ -53,7 +53,10 @@ export default function HealthMap() {
         <MapView outline={outline} overlay={overlay} fitKey={fieldId ?? undefined} />
         <div className="absolute inset-x-4 top-4 flex justify-between">
           <Link href="/fields/" aria-label={t("back")} className={round}><BackIcon /></Link>
-          {fieldId && <Link href={`/history/?field=${fieldId}`} aria-label={t("seasonSoFar")} className={round}><ChartIcon /></Link>}
+          <div className="flex gap-2">
+            {field.data?.is_owner && <Link href={`/fields/edit/?field=${fieldId}`} aria-label={t("editField")} className={round}><EditIcon /></Link>}
+            {fieldId && <Link href={`/history/?field=${fieldId}`} aria-label={t("seasonSoFar")} className={round}><ChartIcon /></Link>}
+          </div>
         </div>
         <div className="absolute top-[72px] left-4 flex flex-wrap gap-x-3 gap-y-1 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold">
           {LEGEND.map(([colour, key]) => (

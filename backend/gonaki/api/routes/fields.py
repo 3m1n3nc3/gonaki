@@ -2,7 +2,6 @@ import secrets
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from geoalchemy2.shape import from_shape
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -76,8 +75,8 @@ def create_field(body: FieldCreate, user: User = Depends(current_user), session:
     except FieldShapeError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
 
-    field = Field(owner_id=user.id, name=body.name, crop=body.crop, season=body.season, planted_on=body.planted_on,
-                  boundary=from_shape(shape.polygon, srid=4326), hectares=shape.hectares, mgrs_tile=shape.mgrs_tile)
+    field = Field(owner_id=user.id, name=body.name, crop=body.crop, season=body.season, planted_on=body.planted_on)
+    field.reshape(shape)
     session.add(field)
     session.flush()
 
@@ -90,9 +89,16 @@ def get_field(field: Field = Depends(visible_field), user: User = Depends(curren
 
 
 @router.patch("/{field_id}", response_model=FieldOut)
-def update_field(body: FieldUpdate, field: Field = Depends(owned_field), user: User = Depends(current_user)):
-    for key, value in body.changes().items():
-        setattr(field, key, value)
+def update_field(body: FieldUpdate, field: Field = Depends(owned_field), user: User = Depends(current_user),
+                 svc: Services = Depends(services)):
+    if body.boundary is not None and svc.scans().unfinished(field.id):
+        raise HTTPException(status.HTTP_409_CONFLICT, "A scan of this field isn't finished yet. Change the outline once it's done.")
+
+    try:
+        body.apply_to(field)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+
     if body.auto_scan_days and field.auto_scan:
         field.next_auto_scan_on = date.today() + timedelta(days=body.auto_scan_days)
 

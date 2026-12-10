@@ -5,6 +5,7 @@ from pydantic import BaseModel, model_validator
 from pydantic import Field as PydanticField
 
 from gonaki.core.crops import CROPS
+from gonaki.core.geo import FieldShape
 from gonaki.db.models import Field, Payment, Report, Scan, User
 
 MAX_PAGE = 50
@@ -86,14 +87,42 @@ class FieldCreate(BaseModel):
 
 class FieldUpdate(BaseModel):
     name: str | None = PydanticField(default=None, min_length=1, max_length=80)
+    crop: str | None = None
+    season: Literal["rainy", "dry"] | None = None
     planted_on: date | None = None
+    boundary: dict | None = None
     auto_scan_days: int | None = PydanticField(default=None, ge=3, le=30)
     alert_on_change_only: bool | None = None
     caretaker_bonus_ngn: int | None = PydanticField(default=None, ge=0, le=100_000)
 
+    @model_validator(mode="after")
+    def check(self) -> "FieldUpdate":
+        if self.crop is not None and self.crop not in CROPS:
+            raise ValueError(f"Unknown crop {self.crop}")
+        return self
+
     def changes(self) -> dict:
-        """Fields the request set. Only the planting date can be cleared."""
-        return {k: v for k, v in self.model_dump(exclude_unset=True).items() if v is not None or k == "planted_on"}
+        """Fields the request set, leaving out the outline. Only the planting date can be cleared."""
+        return {k: v for k, v in self.model_dump(exclude_unset=True, exclude={"boundary"}).items()
+                if v is not None or k == "planted_on"}
+
+    def apply_to(self, field: Field) -> None:
+        """Changes the field, checking the crop and season still go together and the new outline is usable.
+
+        Raises ValueError (FieldShapeError for the outline) before anything is changed.
+        """
+        changes = self.changes()
+        crop = CROPS[changes.get("crop", field.crop)]
+        season = changes.get("season", field.season)
+        if season not in crop.seasons:
+            raise ValueError(f"{crop.name} is not grown in the {season} season here")
+
+        shape = FieldShape.from_geojson(self.boundary) if self.boundary is not None else None
+
+        for key, value in changes.items():
+            setattr(field, key, value)
+        if shape is not None:
+            field.reshape(shape)
 
 
 class LatestScan(BaseModel):
