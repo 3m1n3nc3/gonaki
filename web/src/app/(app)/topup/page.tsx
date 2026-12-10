@@ -28,6 +28,7 @@ export default function TopUp() {
   const enough = balance >= amount + FEE_MARGIN_CKB;
 
   const open = async () => {
+    bridge!.openTab("sign");
     setError(null);
     setStep("building");
     try {
@@ -35,6 +36,7 @@ export default function TopUp() {
       setStep("submitted");
       await refreshChannel();
     } catch (e) {
+      bridge!.dismissTab();
       setError(errorText(e));
       setStep("idle");
     }
@@ -87,7 +89,6 @@ export default function TopUp() {
         ) : (
           <span className="text-[13px] text-muted">{t("connectWalletNote")}</span>
         )}
-        <a href="/joyid/" target="_blank" rel="opener" className="btn-ghost bg-page">{wallet ? t("openWalletTab") : t("connectWallet")}</a>
       </div>
 
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px] text-muted">
@@ -100,6 +101,9 @@ export default function TopUp() {
       {(step !== "idle" || opening) && (
         <p role="status" className="m-0 rounded-xl bg-weakening-soft px-3.5 py-3 text-sm text-[#4A2F05]">
           {step === "building" ? t("buildingFunding") : step === "signing" ? t("signInWalletTab") : t("waitingForChain")}
+          {(step === "building" || step === "signing") && (
+            <button className="ml-1 font-semibold text-brand underline" onClick={() => bridge!.openTab("sign")}>{t("openWalletTab")}</button>
+          )}
         </p>
       )}
 
@@ -107,9 +111,16 @@ export default function TopUp() {
         {channel?.unfunded && step === "idle" && (
           <button className="btn-ghost" onClick={cancel}>{t("cancelStuckChannel")}</button>
         )}
-        <button className="btn" disabled={!fiber || !wallet || !bridge || !enough || step !== "idle" || opening} onClick={open}>
-          {fiber ? t("openChannel", { a: naira(toNaira(amount)) }) : t("startingWallet")}
-        </button>
+        {wallet && !enough && !opening && (
+          <button className="btn-ghost" disabled={!bridge} onClick={() => bridge!.openTab()}>{t("openWalletTab")}</button>
+        )}
+        {wallet ? (
+          <button className="btn" disabled={!fiber || !bridge || !enough || step !== "idle" || opening} onClick={open}>
+            {fiber ? t("openChannel", { a: naira(toNaira(amount)) }) : t("startingWallet")}
+          </button>
+        ) : (
+          <button className="btn" disabled={!bridge} onClick={() => bridge!.openTab("connect")}>{t("connectWallet")}</button>
+        )}
       </div>
     </Screen>
   );

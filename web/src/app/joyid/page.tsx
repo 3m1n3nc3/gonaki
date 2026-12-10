@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/Screen";
-import { WalletTab, type TxJson, type WalletInfo } from "@/lib/fiber/bridge";
+import { WalletTab, type SignRequest, type WalletInfo, type WalletPurpose } from "@/lib/fiber/bridge";
 import { useLang } from "@/lib/i18n";
 import { useAction } from "@/lib/useAction";
 import { CKB_RPC_URL, errorText } from "@/lib/util";
@@ -49,16 +49,18 @@ async function walletInfo({ ccc, signer }: Wallet): Promise<WalletInfo> {
 }
 
 /**
- * The wallet tab. JoyID signs in a popup, which the isolated app tab can't open, so the app sends
- * channel funding transactions here to be signed without changing them.
+ * The wallet tab. JoyID signs in a popup, which the isolated app tab can't open, so the app opens this tab
+ * and sends channel funding transactions here to be signed without changing them.
  */
 export default function JoyIdTab() {
   const { t } = useLang();
   const wallet = useRef<Wallet | null>(null);
   const tab = useRef<WalletTab | null>(null);
   const [info, setInfo] = useState<WalletInfo | null>(null);
-  const [request, setRequest] = useState<{ id: string; tx: TxJson } | null>(null);
+  const [request, setRequest] = useState<SignRequest | null>(null);
   const [ready, setReady] = useState(false);
+  const [retired, setRetired] = useState(false);
+  const [purpose, setPurpose] = useState<WalletPurpose | null>(null);
   const { busy, error, note: status, setNote: setStatus, setError, run } = useAction();
 
   const announce = async () => {
@@ -71,10 +73,16 @@ export default function JoyIdTab() {
   };
 
   useEffect(() => {
-    tab.current = new WalletTab((id, tx) => {
-      setRequest({ id, tx });
-      setStatus(null);
-    });
+    const current = new WalletTab(
+      (next) => {
+        setRequest(next);
+        if (next) setStatus(null);
+      },
+      () => setRetired(true),
+    );
+    tab.current = current;
+    setPurpose(current.purpose);
+
     loadWallet()
       .then((loaded) => {
         wallet.current = loaded;
@@ -89,37 +97,40 @@ export default function JoyIdTab() {
     };
     document.addEventListener("visibilitychange", onVisible);
 
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      current.close();
+    };
   }, []);
 
   const connect = () => run(async () => {
-    if (!info) await wallet.current!.signer.connect();
+    const connecting = !info;
+    if (connecting) await wallet.current!.signer.connect();
     await announce();
+
+    if (connecting) setStatus(t("connectedGoBack"));
   });
 
   const sign = () => run(async () => {
     const { ccc, transformers, signer } = wallet.current!;
     const current = request!;
-    setRequest(null);
 
-    try {
+    await tab.current!.sign(current.id, async () => {
       const tx = ccc.Transaction.from(transformers.transactionTo(current.tx));
       const hash = tx.hash();
       const signed = await signer.signOnlyTransaction(tx);
       if (signed.hash() !== hash) throw new Error("Your wallet changed the payment while signing it, so it can't be used. Try again.");
 
-      tab.current!.signed(current.id, transformers.transactionFrom(signed));
-      setStatus(t("signedGoBack"));
-    } catch (e) {
-      tab.current!.failed(current.id, errorText(e));
-      throw e;
-    }
+      return transformers.transactionFrom(signed);
+    });
+    setStatus(t("signedGoBack"));
   });
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 px-5 py-6">
       <h1 className="m-0 text-xl font-extrabold tracking-tight">{t("walletTabTitle")}</h1>
-      <p className="m-0 text-[15px] leading-relaxed text-muted">{t("walletTabNote")}</p>
+      <p className="m-0 text-[15px] leading-relaxed text-muted">{t(purpose ? "walletTabOpenedNote" : "walletTabNote")}</p>
+      {retired && <p role="status" className="m-0 rounded-xl bg-page px-3.5 py-3 text-sm">{t("walletTabReplaced")}</p>}
 
       <div className="panel">
         {info ? (
@@ -129,9 +140,9 @@ export default function JoyIdTab() {
             <a href={FAUCET} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold">{t("testnetFaucet")}</a>
           </>
         ) : (
-          <span className="text-[13px] text-muted">{t("connectWalletNote")}</span>
+          <span className="text-[13px] text-muted">{t("walletTabConnectNote")}</span>
         )}
-        <button className="btn-ghost bg-page" disabled={busy || !ready} onClick={connect}>
+        <button className="btn-ghost bg-page" disabled={busy || !ready || retired} onClick={connect}>
           {info ? t("refresh") : t("connectJoyId")}
         </button>
       </div>
