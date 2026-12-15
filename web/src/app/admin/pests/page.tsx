@@ -61,7 +61,7 @@ function PestForm({ entry, crops, onSaved, onCancel }: {
       <div role="group" aria-label="Months" className="flex flex-wrap gap-1.5">
         {MONTHS.map((m, i) => (
           <button key={m} aria-pressed={draft.months.includes(i + 1)} onClick={() => toggleMonth(i + 1)}
-            className="min-h-10 min-w-12 rounded-lg bg-page px-2 text-sm font-semibold text-muted aria-pressed:bg-brand aria-pressed:text-white">{m}</button>
+            className="min-h-10 min-w-12 rounded-full bg-page px-2 text-sm font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-white">{m}</button>
         ))}
       </div>
       <label className="flex flex-col gap-1"><span className="label">Signs in the field</span>

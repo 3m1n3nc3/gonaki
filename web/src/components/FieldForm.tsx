@@ -127,22 +127,20 @@ export function FieldForm({ field, back, saveLabel, onSave, children }: {
     }
   };
 
-  const round = "flex size-11 items-center justify-center rounded-full bg-white text-ink shadow-sm";
-
   return (
     <form onSubmit={submit} className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">
-      <div className="relative h-[46dvh] min-h-72">
+      <div className={`relative h-[46dvh] min-h-72 ${field ? "" : "[&_.maplibregl-ctrl-bottom-right]:mb-16"}`}>
         <MapView drawing={mode === "draw" ? points : pin ? [pin] : []} onTap={tap} onMovePoint={movePoint} center={centre}
           outline={savedOutline} />
         <div className="absolute inset-x-4 top-4 flex justify-between">
-          <Link href={back} aria-label={t("back")} className={round}><BackIcon /></Link>
+          <Link href={back} aria-label={t("back")} className="round shadow-sm"><BackIcon /></Link>
           <div className="flex gap-2">
-            <button type="button" className={round} aria-label={t("undo")} onClick={undo}><UndoIcon /></button>
-            <button type="button" className={round} aria-label={t("myLocation")} onClick={locate}><LocateIcon /></button>
+            <button type="button" className="round shadow-sm" aria-label={t("undo")} onClick={undo}><UndoIcon /></button>
+            <button type="button" className="round shadow-sm" aria-label={t("myLocation")} onClick={locate}><LocateIcon /></button>
           </div>
         </div>
         {!field && (
-          <div className="absolute inset-x-4 bottom-4 flex gap-1 rounded-2xl bg-white p-1">
+          <div className="absolute inset-x-4 bottom-4 flex gap-1 rounded-full bg-white p-1">
             <button type="button" className="seg" aria-pressed={mode === "draw"} onClick={() => setMode("draw")}>{t("drawOutline")}</button>
             <button type="button" className="seg" aria-pressed={mode === "pin"} onClick={() => setMode("pin")}>{t("dropPin")}</button>
           </div>
@@ -175,7 +173,7 @@ export function FieldForm({ field, back, saveLabel, onSave, children }: {
         </div>
         <div className="flex flex-col gap-1.5">
           <span id="seasonlbl" className="label">{t("season")}</span>
-          <div role="group" aria-labelledby="seasonlbl" className="flex gap-1 rounded-2xl bg-white p-1">
+          <div role="group" aria-labelledby="seasonlbl" className="flex gap-1 rounded-full bg-white p-1">
             {(["dry", "rainy"] as const).map((s) => (
               <button key={s} type="button" className="seg" aria-pressed={season === s} disabled={!seasons.includes(s)}
                 onClick={() => setSeason(s)}>{t(s)}</button>

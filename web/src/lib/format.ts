@@ -13,3 +13,6 @@ export const dayTime = (iso: string | null | undefined) =>
 export const seconds = (ms: number | null | undefined) => (ms == null ? "" : `${(ms / 1000).toFixed(1)} s`);
 
 export const hectares = (ha: number) => `${ha.toFixed(1)} ha`;
+
+/** The hour of day on the farm, 0 to 23. */
+export const farmHour = () => Number(new Date().toLocaleString("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TZ }));

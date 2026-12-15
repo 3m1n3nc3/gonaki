@@ -67,17 +67,17 @@ export default function HistoryPage() {
               [t("spent"), naira(history.data.spent_ngn)],
               [t("nextScan"), field.data.next_auto_scan_on ? day(field.data.next_auto_scan_on) : "–"],
             ].map(([label, value]) => (
-              <div key={label} className="flex flex-col gap-0.5 rounded-2xl bg-white p-3">
+              <div key={label} className="flex flex-col gap-0.5 rounded-[22px] bg-white p-3">
                 <span className="text-xs font-semibold text-muted">{label}</span>
                 <span className="text-lg font-extrabold">{value}</span>
               </div>
             ))}
           </div>
 
-          <span className="label">{t("healthByWeek")}</span>
+          <span className="eyebrow">{t("healthByWeek")}</span>
           <SeasonChart history={history.data} fieldLabel={t("wholeField")} typicalLabel={t("typical", { c: cropName })} />
 
-          <span className="label">{t("scans")}</span>
+          <span className="eyebrow">{t("scans")}</span>
           <div className="flex flex-col gap-2">
             {[...history.data.scans].reverse().map((s) => {
               const row = (
@@ -94,8 +94,8 @@ export default function HistoryPage() {
               );
 
               return s.status === "done"
-                ? <Link key={s.scan_id} href={`/report/?scan=${s.scan_id}`} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 text-ink no-underline">{row}</Link>
-                : <div key={s.scan_id} className="flex items-center gap-3 rounded-2xl bg-white/60 p-3.5 text-muted">{row}</div>;
+                ? <Link key={s.scan_id} href={`/report/?scan=${s.scan_id}`} className="flex items-center gap-3 rounded-[22px] bg-white p-3.5 text-ink no-underline">{row}</Link>
+                : <div key={s.scan_id} className="flex items-center gap-3 rounded-[22px] bg-white/60 p-3.5 text-muted">{row}</div>;
             })}
           </div>
 

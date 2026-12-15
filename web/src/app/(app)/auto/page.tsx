@@ -87,7 +87,7 @@ export default function AutoScan() {
         <>
           <div className="panel">
             <span className="font-bold">{t("howOften")}</span>
-            <div className="flex gap-1 rounded-xl bg-page p-1">
+            <div className="flex gap-1 rounded-full bg-page p-1">
               {FREQUENCIES.map((n) => (
                 <button key={n} className="seg" aria-pressed={days === n}
                   onClick={() => (active ? (setDays(n), saveField({ auto_scan_days: n })) : setDays(n))}>

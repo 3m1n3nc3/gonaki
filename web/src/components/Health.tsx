@@ -35,32 +35,56 @@ export function useHealthLabel() {
   };
 }
 
-export function HealthPill({ overall, patch }: { overall: Overall | null | undefined; patch?: Patch | null }) {
+export function HealthPill({ overall, patch, className = "" }: { overall: Overall | null | undefined; patch?: Patch | null; className?: string }) {
   const label = useHealthLabel();
   const colour = overallColour(overall);
 
   return (
-    <span className="pill" style={{ background: colour.bg, color: colour.fg }}>
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill={colour.fill} /></svg>
+    <span className={`pill ${className}`} style={{ background: colour.bg, color: colour.fg }}>
+      <span className="size-2 rounded-full" style={{ background: colour.fill }} aria-hidden="true" />
       {label(overall, patch)}
     </span>
   );
 }
 
-/** The field's outline drawn to scale, coloured by its latest health. */
-export function FieldThumb({ field, size = 96 }: { field: Pick<Field, "boundary" | "latest_scan">; size?: number }) {
+const SATELLITE_EXPORT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export";
+
+/** A satellite picture around the field with its outline drawn on top, tinted by its latest health. */
+export function FieldHero({ field, width = 700, height = 356 }: { field: Pick<Field, "boundary" | "latest_scan">; width?: number; height?: number }) {
   const ring = field.boundary.coordinates[0];
   const lons = ring.map((p) => p[0]);
   const lats = ring.map((p) => p[1]);
   const [minX, maxX, minY, maxY] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
-  const span = Math.max(maxX - minX, maxY - minY) || 1;
-  const pad = size * 0.12;
-  const scale = (size - pad * 2) / span;
-  const points = ring.map(([x, y]) => `${pad + (x - minX) * scale},${size - pad - (y - minY) * scale}`).join(" ");
+  const aspect = width / height;
+  const spanY = Math.max(maxY - minY, (maxX - minX) / aspect) * 1.6 || 0.001;
+  const spanX = spanY * aspect;
+  const [cx, cy] = [(minX + maxX) / 2, (minY + maxY) / 2];
+  const [left, bottom] = [cx - spanX / 2, cy - spanY / 2];
+  const bbox = [left, bottom, left + spanX, bottom + spanY].map((n) => n.toFixed(6)).join(",");
+  const src = `${SATELLITE_EXPORT}?bbox=${bbox}&bboxSR=4326&imageSR=4326&size=${width},${height}&format=jpg&f=image`;
+  const points = ring.map(([x, y]) => `${((x - left) / spanX) * width},${height - ((y - bottom) / spanY) * height}`).join(" ");
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="flex-none rounded-xl bg-[#CDBF9A]">
-      <polygon points={points} fill={overallColour(field.latest_scan?.overall).fill} stroke="#fff" strokeWidth={2} />
-    </svg>
+    <div className="relative h-full w-full bg-[#5F6B4E]">
+      <img src={src} alt="" crossOrigin="anonymous" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full">
+        <polygon points={points} fill={overallColour(field.latest_scan?.overall).fill} fillOpacity={0.42} stroke="#fff" strokeWidth={5} strokeLinejoin="round" />
+      </svg>
+      <span className="absolute right-2 bottom-1.5 text-[9px] font-medium text-white/80">© Esri, Maxar</span>
+    </div>
+  );
+}
+
+/** One bar split by how many hectares are healthy, getting weaker and struggling. */
+export function HealthSplit({ healthy, weakening, stressed }: { healthy: number; weakening: number; stressed: number }) {
+  const total = healthy + weakening + stressed || 1;
+  const parts = [[healthy, COLOURS.healthy.fill], [weakening, COLOURS.weakening.fill], [stressed, COLOURS.stressed.fill]] as const;
+
+  return (
+    <div className="flex h-2 gap-[3px] overflow-hidden rounded-full" aria-hidden="true">
+      {parts.filter(([ha]) => ha > 0).map(([ha, fill]) => (
+        <span key={fill} className="rounded-full" style={{ width: `${(ha / total) * 100}%`, background: fill }} />
+      ))}
+    </div>
   );
 }

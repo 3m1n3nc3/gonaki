@@ -23,22 +23,25 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex flex-none flex-col gap-4 bg-brand p-4 text-white md:sticky md:top-0 md:h-dvh md:w-60">
-        <span className="flex items-center gap-2 px-2 text-lg font-extrabold"><LeafIcon /> Gonaki admin</span>
+      <aside className="flex flex-none flex-col gap-4 bg-brand-dark p-4 text-white md:sticky md:top-0 md:h-dvh md:w-60">
+        <span className="flex items-center gap-2.5 px-2 text-lg font-extrabold tracking-tight">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-brand"><LeafIcon size={20} /></span>
+          Gonaki admin
+        </span>
         <nav aria-label="Admin" className="flex gap-1 overflow-x-auto md:flex-1 md:flex-col">
           {NAV.map(([href, label]) => {
             const on = path === href || path + "/" === href;
 
             return (
               <Link key={href} href={href} aria-current={on ? "page" : undefined}
-                className={`flex min-h-11 flex-none items-center rounded-[10px] px-3 text-sm font-semibold no-underline ${
-                  on ? "bg-white text-brand-dark" : "text-[#D5E6DA] hover:bg-[#245F3F] hover:text-white"}`}>
+                className={`flex min-h-11 flex-none items-center rounded-full px-4 text-sm font-semibold no-underline transition ${
+                  on ? "bg-amber font-bold text-brand-dark" : "text-[#D5E6DA] hover:bg-white/10 hover:text-white"}`}>
                 {label}
               </Link>
             );
           })}
           <Link href="/fields/"
-            className="flex min-h-11 flex-none items-center rounded-[10px] px-3 text-sm font-semibold text-[#D5E6DA] no-underline hover:bg-[#245F3F] hover:text-white md:mt-auto">
+            className="flex min-h-11 flex-none items-center rounded-full px-4 text-sm font-semibold text-[#D5E6DA] no-underline transition hover:bg-white/10 hover:text-white md:mt-auto">
             Farmer view
           </Link>
         </nav>
@@ -54,7 +57,7 @@ export function PageHead({ title, note, children }: { title: string; note?: stri
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-2xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="m-0 text-[28px] font-extrabold">{title}</h1>
         {note && <span className="text-sm text-muted">{note}</span>}
       </div>
       {children}
@@ -64,9 +67,9 @@ export function PageHead({ title, note, children }: { title: string; note?: stri
 
 export function Kpi({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 rounded-[14px] bg-white p-[18px]">
+    <div className="flex flex-col gap-1 rounded-[22px] bg-white p-5 shadow-soft">
       <span className="text-[13px] font-semibold text-muted">{label}</span>
-      <span className="text-2xl font-extrabold">{value}</span>
+      <span className="text-[28px] font-extrabold tracking-tight">{value}</span>
       {note && <span className="text-[13px] text-muted">{note}</span>}
     </div>
   );
@@ -74,7 +77,7 @@ export function Kpi({ label, value, note }: { label: string; value: ReactNode; n
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-[14px] bg-white">
+    <div className="overflow-x-auto rounded-[22px] bg-white">
       <table className="w-full min-w-[720px] border-collapse text-sm">
         <thead>
           <tr>
