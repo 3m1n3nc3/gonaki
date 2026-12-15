@@ -5,7 +5,9 @@
   --color-brand: #1d5c3a;
   --color-brand-dark: #123d26;
   --color-amber: #e3b53c;
-  --color-page: #ecefe9;
+  --color-page: #f2f4ef;
+  --color-page-deep: #e4e9e1;
+  --color-brand-soft: #e4efe6;
   --color-ink: #14201a;
   --color-muted: #55625a;
   --color-line: #dce3dc;
@@ -15,6 +17,9 @@
   --color-healthy-soft: #ddefe2;
   --color-weakening-soft: #fbebd0;
   --color-stressed-soft: #f6dcd6;
+  --shadow-soft: 0 1px 2px rgb(20 32 26 / 0.04), 0 12px 32px rgb(20 32 26 / 0.07);
+  --shadow-brand: 0 8px 20px rgb(18 61 38 / 0.22);
+  --shadow-float: 0 12px 30px rgb(18 61 38 / 0.35);
 }
 
 @layer base {
@@ -22,6 +27,11 @@
     background: var(--color-page);
     color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "tnum" 1, "cv11" 1;
+  }
+
+  h1, h2 {
+    letter-spacing: -0.03em;
   }
 
   a {
@@ -31,34 +41,54 @@
 
 @layer components {
   .btn {
-    @apply flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-base font-bold text-white no-underline transition hover:bg-brand-dark disabled:opacity-50;
+    @apply flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-brand px-6 text-base font-bold text-white no-underline shadow-brand transition hover:bg-brand-dark active:scale-[0.99] disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 text-[15px] font-bold text-brand no-underline transition hover:bg-[#f3f6f2] disabled:opacity-50;
+    @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-bold text-brand no-underline transition hover:bg-brand-soft disabled:opacity-50;
   }
 
   .seg {
-    @apply flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-semibold text-muted transition;
+    @apply flex min-h-11 flex-1 items-center justify-center rounded-full px-1 text-center text-[13px] leading-tight font-semibold text-muted transition;
   }
 
   .seg[aria-pressed="true"] {
-    @apply bg-brand text-white;
+    @apply bg-ink text-white;
+  }
+
+  .chip {
+    @apply flex min-h-10 flex-none items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-semibold text-ink no-underline transition;
+  }
+
+  .chip[aria-pressed="true"] {
+    @apply bg-ink font-bold text-white;
+  }
+
+  .round {
+    @apply flex size-11 flex-none items-center justify-center rounded-full bg-white text-ink no-underline;
   }
 
   .pill {
-    @apply inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-semibold;
+    @apply inline-flex min-h-7 items-center gap-1.5 self-start rounded-full px-2.5 text-xs font-bold;
   }
 
   .panel {
-    @apply flex flex-col gap-3 rounded-2xl bg-white p-4;
+    @apply flex flex-col gap-3 rounded-[22px] bg-white p-4;
+  }
+
+  .card {
+    @apply flex flex-col overflow-hidden rounded-3xl bg-white text-ink no-underline shadow-soft;
   }
 
   .input {
-    @apply min-h-12 w-full rounded-xl bg-white px-3.5 text-base text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-brand;
+    @apply min-h-12 w-full rounded-2xl bg-white px-3.5 text-base text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-brand;
   }
 
   .label {
     @apply text-[13px] font-semibold text-muted;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.06em] text-muted uppercase;
   }
 }

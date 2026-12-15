@@ -33,7 +33,7 @@ export default function Alerts() {
         const myField = alert.my_field_ids[0];
 
         return (
-          <article key={alert.id} id={`alert-${alert.id}`} className="flex scroll-mt-4 flex-col gap-3 rounded-2xl bg-white p-4">
+          <article key={alert.id} id={`alert-${alert.id}`} className="flex scroll-mt-4 flex-col gap-3 rounded-[22px] bg-white p-4">
             <span className="pill bg-weakening-soft text-[#8A4B06]">
               <WarnIcon size={14} />
               {t("outbreakAlert")} · {day(alert.created_at)}

@@ -69,7 +69,7 @@ export default function Caretakers() {
           <h2 className="m-0 mt-1 text-[15px] font-bold">{t("caretakers")}</h2>
           {people.data?.length === 0 && <p className="m-0 text-sm text-muted">{t("noCaretakers")}</p>}
           {people.data?.map((person) => (
-            <div key={person.id} className="flex items-center gap-3 rounded-2xl bg-white p-3.5">
+            <div key={person.id} className="flex items-center gap-3 rounded-[22px] bg-white p-3.5">
               <span className="flex size-11 flex-none items-center justify-center rounded-full bg-healthy-soft font-bold text-brand">
                 {(person.name ?? person.phone).slice(0, 1).toUpperCase()}
               </span>

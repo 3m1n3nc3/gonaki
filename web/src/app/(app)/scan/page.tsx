@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FieldThumb } from "@/components/Health";
+import { FieldHero } from "@/components/Health";
 import { ErrorNote, Loading, Screen } from "@/components/Screen";
 import { BoltIcon, CheckIcon } from "@/components/icons";
 import { api } from "@/lib/api";
@@ -90,8 +90,8 @@ export default function ScanQuote() {
       <ErrorNote message={field.error ?? quote.error} />
 
       {field.data && (
-        <div className="flex items-center gap-3.5 rounded-[18px] bg-white p-3.5">
-          <FieldThumb field={field.data} size={64} />
+        <div className="flex items-center gap-3.5 rounded-[22px] bg-white p-3.5">
+          <span className="size-16 flex-none overflow-hidden rounded-2xl"><FieldHero field={field.data} width={128} height={128} /></span>
           <div className="flex flex-col">
             <span className="text-[17px] font-bold">{field.data.name}</span>
             <span className="text-[13px] text-muted">

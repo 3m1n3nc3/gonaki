@@ -45,7 +45,7 @@ export default function Welcome() {
 
   const choice = (value: Lang, title: string, note: string) => (
     <button type="button" aria-pressed={lang === value} onClick={() => setLang(value)}
-      className={`flex flex-1 flex-col items-start gap-0.5 rounded-2xl p-4 text-left ${lang === value ? "bg-brand text-white" : "bg-white text-ink"}`}>
+      className={`flex flex-1 flex-col items-start gap-0.5 rounded-[22px] p-4 text-left transition ${lang === value ? "bg-brand text-white shadow-brand" : "bg-white text-ink"}`}>
       <span className="text-lg font-bold">{title}</span>
       <span className={`text-[13px] ${lang === value ? "text-[#D5E6DA]" : "text-muted"}`}>{note}</span>
     </button>
@@ -55,7 +55,7 @@ export default function Welcome() {
     <form onSubmit={submit} className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-6 px-6 pt-12 pb-8">
       <div className="flex flex-col gap-3">
         <span className="flex size-14 items-center justify-center rounded-2xl bg-brand text-white"><LeafIcon size={30} /></span>
-        <h1 className="m-0 text-4xl font-extrabold tracking-tight">Gonaki</h1>
+        <h1 className="m-0 text-[40px] leading-none font-extrabold">Gonaki</h1>
         <p className="m-0 text-[17px] leading-snug">{t("tagline")}</p>
       </div>
 
@@ -71,7 +71,7 @@ export default function Welcome() {
       <div className="flex flex-col gap-2">
         <label htmlFor="phone" className="label">{t("phone")}</label>
         <div className="flex items-center gap-2">
-          <span className="flex min-h-12 items-center rounded-xl bg-white px-3.5 font-semibold">+234</span>
+          <span className="flex min-h-12 items-center rounded-2xl bg-white px-3.5 font-semibold">+234</span>
           <input id="phone" className="input" type="tel" inputMode="tel" autoComplete="tel" placeholder="803 000 0000" required
             value={phone} disabled={sent} onChange={(e) => setPhone(e.target.value)} />
         </div>
