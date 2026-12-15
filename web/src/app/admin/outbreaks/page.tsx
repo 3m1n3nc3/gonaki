@@ -19,7 +19,7 @@ export default function AdminOutbreaks() {
     <>
       <PageHead title="Outbreak map" note="Places where many fields of the same crop got weaker in the same week. We warn the farmers nearby." />
       <ErrorNote message={alerts.error} />
-      <div className="h-96 overflow-hidden rounded-[14px] bg-white">
+      <div className="h-96 overflow-hidden rounded-[22px] bg-white">
         <MapView points={points} />
       </div>
       {!alerts.data && !alerts.error && <Loading />}

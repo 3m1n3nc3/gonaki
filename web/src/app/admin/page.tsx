@@ -68,7 +68,7 @@ export default function AdminOverview() {
           </div>
 
           <div className="grid gap-3 lg:grid-cols-[2fr_1fr]">
-            <div className="h-80 overflow-hidden rounded-[14px] bg-white">
+            <div className="h-80 overflow-hidden rounded-[22px] bg-white">
               <MapView points={points} />
             </div>
             <div className="flex flex-col gap-3">
